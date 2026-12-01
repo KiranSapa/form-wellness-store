@@ -1,0 +1,45 @@
+import { ArrowUpRight, Instagram, Leaf } from 'lucide-react'
+import { categories } from '../data/catalog'
+import { Wordmark } from './Wordmark'
+
+const soon = <small>COMING SOON</small>
+
+export function Footer() {
+  return (
+    <footer className="footer" id="footer">
+      <div className="footer-main">
+        <div className="footer-brand">
+          <Wordmark href="#home" className="footer-wordmark" />
+          <p>Wellness engineered<br />for everyday performance.</p>
+          <a className="social-link" href="https://www.instagram.com/" target="_blank" rel="noreferrer">
+            <Instagram size={17} /> INSTAGRAM <ArrowUpRight size={13} />
+          </a>
+        </div>
+        <nav className="footer-col" aria-label="Explore">
+          <span>EXPLORE</span>
+          {categories.map((category) => (
+            <a key={category.id} href={`#category-${category.id}`}>{category.title.replace('\n', ' ')}</a>
+          ))}
+          <a href="#performance">FORM /01</a>
+        </nav>
+        <nav className="footer-col" aria-label="The brand">
+          <span>THE BRAND</span>
+          <a href="#philosophy">Our Approach</a>
+          <span className="footer-soon">Our Science {soon}</span>
+          <a href="mailto:hello@form.example">Contact</a>
+        </nav>
+        <nav className="footer-col" aria-label="Need to know">
+          <span>NEED TO KNOW</span>
+          <span className="footer-soon">FAQs {soon}</span>
+          <span className="footer-soon">Shipping {soon}</span>
+          <span className="footer-soon">Privacy {soon}</span>
+        </nav>
+      </div>
+      <div className="footer-bottom">
+        <span>© 2026 FORM. ALL RIGHTS RESERVED.</span>
+        <span>DESIGNED WITH INTENTION <Leaf size={13} /></span>
+        <span>INDIA</span>
+      </div>
+    </footer>
+  )
+}
