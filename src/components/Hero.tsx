@@ -17,7 +17,7 @@ export function Hero({ flavours, onPickFlavour }: HeroProps) {
     <section className="hero" aria-labelledby="hero-title">
       <div className="hero-copy">
         <Eyebrow>WELLNESS, WITH INTENTION</Eyebrow>
-        <h1 id="hero-title">BETTER<br /><em>BY DESIGN.</em></h1>
+        <h1 id="hero-title">STAY IN<br /><em>FORM.</em></h1>
         <div className="hero-side">
           <p className="hero-description">
             Introducing FORM /01 — creatine and hydration in one considered daily ritual. Thoughtfully made for the
