@@ -1,4 +1,4 @@
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowDownRight } from 'lucide-react'
 import { Eyebrow } from './Eyebrow'
 
 export function Philosophy() {
@@ -15,7 +15,7 @@ export function Philosophy() {
           strong the research behind it really is, so you can decide for yourself. Made to fit the routine you already
           have, not a new one.
         </p>
-        <a href="#science" className="text-link">SEE WHAT'S INSIDE <ArrowUpRight size={15} /></a>
+        <a href="#categories" className="text-link">EXPLORE THE COLLECTIONS <ArrowDownRight size={15} /></a>
       </div>
     </section>
   )

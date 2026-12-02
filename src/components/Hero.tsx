@@ -119,7 +119,7 @@ export function Hero({ flavours, onPickFlavour, onShopFlavour }: HeroProps) {
           </p>
           <div className="hero-ctas">
             <a className="button button-dark" href="#performance">DISCOVER FORM /01 <ArrowUpRight size={16} /></a>
-            <a className="text-link" href="#philosophy">OUR PHILOSOPHY <ArrowDownRight size={15} /></a>
+            <a className="text-link" href="#science">WHAT'S INSIDE <ArrowDownRight size={15} /></a>
           </div>
         </div>
       </div>

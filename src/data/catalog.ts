@@ -237,8 +237,8 @@ export const categoryShopHref = (id: CategoryId) =>
 
 export const navLinks = [
   { href: '#collection', label: 'Shop' },
-  { href: '#philosophy', label: 'Our approach' },
   { href: '#science', label: 'Performance science' },
+  { href: '#philosophy', label: 'Our approach' },
   { href: '#/tools', label: 'Calculators' },
   { href: '#/products/form-01', label: 'FORM /01' },
   { href: '#footer', label: 'Contact' },

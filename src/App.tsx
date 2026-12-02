@@ -27,7 +27,7 @@ import { useToast } from './hooks/useToast'
 import { useWishlist } from './hooks/useWishlist'
 import type { FlavourId, Product } from './types'
 
-const SECTIONS = ['categories', 'performance', 'philosophy', 'science', 'collection', 'footer']
+const SECTIONS = ['performance', 'science', 'philosophy', 'categories', 'collection', 'footer']
 const motionBehaviour = (): ScrollBehavior =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
 
@@ -133,10 +133,11 @@ function App() {
             navigate(productHref(performanceProduct.slug))
           }}
         />
-        <Categories />
+        {/* What it is → why you can trust it → what else is coming → buy. */}
         <FeaturedProduct product={performanceProduct} flavourId={flavourId} onFlavourChange={setFlavourId} onAdd={addToCart} />
-        <Philosophy />
         <Science />
+        <Philosophy />
+        <Categories />
         <Collection
           query={query}
           onQueryChange={setQuery}
