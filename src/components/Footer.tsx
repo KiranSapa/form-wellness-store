@@ -1,5 +1,5 @@
 import { ArrowUpRight, Instagram, Leaf } from 'lucide-react'
-import { categories } from '../data/catalog'
+import { categories, categoryLabel } from '../data/catalog'
 import { Wordmark } from './Wordmark'
 
 const soon = <small>COMING SOON</small>
@@ -18,7 +18,7 @@ export function Footer() {
         <nav className="footer-col" aria-label="Explore">
           <span>EXPLORE</span>
           {categories.map((category) => (
-            <a key={category.id} href={`#category-${category.id}`}>{category.title.replace('\n', ' ')}</a>
+            <a key={category.id} href={`#category-${category.id}`}>{categoryLabel(category)}</a>
           ))}
           <a href="#performance">FORM /01</a>
         </nav>

@@ -55,30 +55,71 @@ h1 em,h2 em { font-style:normal; color:#8b8d80; }
 .section-heading .eyebrow { margin-bottom:25px; }
 .section-heading h2,.featured-copy h2,.newsletter-section h2 { font-size:clamp(48px,6vw,78px); margin:0; line-height:.96; }
 .section-heading > p { max-width:230px; font-size:12px; line-height:1.8; color:#74766c; margin:0 3% 8px 0; }
-.category-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:15px; }
-.category-card { background:#e7e5db; }
-.category-art { height:280px; position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center; }
-.category-card.men .category-art { background:#d7d9cf; }
-.category-card.women .category-art { background:#e6dcd2; }
-.category-card.athlete .category-art { background:#d9ddd0; }
+.category-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:15px; }
+.category-card { background:#e7e5db; position:relative; display:flex; flex-direction:column; }
+.category-art { height:230px; position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center; }
 .category-number,.category-art-caption { position:absolute; font-size:8px; letter-spacing:1.4px; color:#64675d; }
 .category-number { top:17px; left:17px; }
 .category-art-caption { bottom:15px; right:17px; }
 .category-shape { position:absolute; }
-.shape-main { width:45%; height:64%; border-radius:48% 48% 15% 15%; background:linear-gradient(100deg,#92988a,#e0e0d3 52%,#7f8578); box-shadow:15px 22px 26px #343a3024; }
-.men .shape-main { transform:rotate(-8deg); }
-.women .shape-main { width:52%; height:58%; border-radius:50% 50% 45% 45%; background:linear-gradient(100deg,#a88f81,#eadbd0 50%,#9d8276); }
-.athlete .shape-main { width:37%; height:69%; border-radius:13px 13px 8px 8px; transform:rotate(8deg); background:linear-gradient(90deg,#6e7565,#c5cbb8 50%,#707966); }
-.shape-small { width:20%; height:28%; border-radius:50%; background:#b9bbaa; right:17%; bottom:18%; opacity:.8; }
-.women .shape-small { background:#c4a99a; left:13%; right:auto; }
-.athlete .shape-small { background:#e8e8d9; right:13%; }
+.shape-main { width:30%; height:64%; border-radius:48% 48% 15% 15%; }
+.shape-small { width:13%; height:28%; border-radius:50%; right:24%; bottom:18%; opacity:.85; }
 .category-art-word { position:absolute; font-family:var(--serif); font-size:46px; letter-spacing:-4px; font-weight:800; color:#ffffff50; }
-.category-info { padding:24px 23px 25px; position:relative; min-height:220px; }
+.category-info { padding:24px 23px 26px; position:relative; flex:1; display:flex; flex-direction:column; }
 .micro-label { font-size:8px; color:#818378; letter-spacing:1.3px; }
-.category-info h3 { font-family:var(--serif); font-size:29px; line-height:.96; letter-spacing:-1.7px; margin:16px 0 10px; font-weight:600; }
-.category-info p { font-size:10px; line-height:1.7; color:#77796f; max-width:220px; margin:0; }
+.category-info h3 { font-family:var(--serif); font-size:31px; line-height:.98; letter-spacing:-1.7px; margin:16px 0 10px; font-weight:700; }
+.category-info p { font-size:11px; line-height:1.7; color:#77796f; max-width:300px; margin:0; }
+.category-concepts { margin-top:20px; }
+.category-concepts ul { list-style:none; margin:9px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:6px; }
+.category-concepts li { font-size:10px; letter-spacing:.2px; padding:6px 10px; border:1px solid currentColor; border-radius:30px; opacity:.85; }
+.category-note { display:block; margin-top:auto; padding-top:18px; padding-right:52px; font-size:9px; line-height:1.6; color:#85877d; max-width:340px; }
 .round-link { position:absolute; right:22px; bottom:24px; border:1px solid #bfc0b6; width:38px; height:38px; display:grid; place-items:center; border-radius:50%; transition:background .2s; }
-.round-link:hover { background:var(--lime); border-color:var(--lime); }
+.round-link:hover { background:var(--lime); border-color:var(--lime); color:var(--ink); }
+
+/* Men — Vitality: charcoal, black, neutral; strong type */
+.category-card.men { background:#1c1d1b; color:#f0eee7; }
+.men .category-art { background:linear-gradient(160deg,#2c2d2a,#161715); }
+.men .category-number,.men .category-art-caption,.men .micro-label { color:#9c9d95; }
+.men .shape-main { background:linear-gradient(100deg,#3a3c38,#76786f 52%,#2f312d); box-shadow:15px 22px 26px #0006; transform:rotate(-8deg); border-radius:12px 12px 8px 8px; }
+.men .shape-small { background:#4a4c47; }
+.men .category-art-word { color:#ffffff14; letter-spacing:-3px; }
+.men .category-info h3 { text-transform:uppercase; letter-spacing:-1.2px; font-weight:800; }
+.men .category-info p,.men .category-note { color:#a4a59d; }
+.men .category-concepts li { color:#d6d4cc; }
+.men .round-link { border-color:#55574f; }
+
+/* Women — Cycle Care: muted rose, warm cream, subtle blush */
+.category-card.women { background:#f4ebe3; color:#3b2e2b; }
+.women .category-art { background:linear-gradient(160deg,#ead8d0,#dcc1b8); }
+.women .category-number,.women .category-art-caption,.women .micro-label { color:#8f726b; }
+.women .shape-main { width:36%; height:58%; border-radius:50% 50% 45% 45%; background:linear-gradient(100deg,#b8928a,#f1e3db 50%,#ac8279); box-shadow:15px 22px 26px #6b4a4224; }
+.women .shape-small { background:#c9a196; left:22%; right:auto; }
+.women .category-art-word { color:#ffffff6b; }
+.women .category-info h3 em { font-style:normal; }
+.women .category-info p,.women .category-note { color:#806964; }
+.women .category-concepts li { color:#8a5f58; }
+.women .round-link { border-color:#d1b5ab; }
+
+/* Performance — Athlete: the flagship, full width and dominant */
+.category-card.is-featured { grid-column:1/-1; flex-direction:row; background:var(--ink); color:#f4f2eb; min-height:560px; overflow:hidden; }
+.featured-card-copy { flex:1.05; padding:58px 6% 44px 5%; display:flex; flex-direction:column; position:relative; }
+.is-featured .category-number { position:static; color:#a2a597; margin-bottom:38px; }
+.is-featured .micro-label { color:var(--lime); }
+.is-featured h3 { font-family:var(--serif); font-size:clamp(54px,6.2vw,92px); line-height:.9; letter-spacing:-.075em; font-weight:700; margin:18px 0 22px; text-transform:uppercase; }
+.is-featured h3 em { font-style:normal; color:var(--lime); }
+.is-featured p { font-size:13px; line-height:1.75; color:#b9bbb0; max-width:420px; margin:0; }
+.is-featured .category-concepts .micro-label { color:#a2a597; }
+.is-featured .category-concepts li { color:#e5e4dc; border-color:#4b4e46; opacity:1; }
+.featured-card-cta { background:var(--lime); color:var(--ink); align-self:flex-start; margin-top:30px; }
+.featured-card-cta:hover { background:#d6f57a; }
+.is-featured .category-note { color:#8d9084; padding-right:0; margin-top:16px; padding-top:0; }
+.featured-card-art { flex:.95; position:relative; display:flex; align-items:center; justify-content:center; background:radial-gradient(circle at 50% 55%,#3d4a24 0%,#232620 55%,#1b1d19 100%); overflow:hidden; }
+.featured-card-art img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transform:scale(1.02); transition:transform 1.2s cubic-bezier(.2,.7,.2,1); }
+.is-featured:hover .featured-card-art img { transform:scale(1.06); }
+.featured-card-art::after { content:''; position:absolute; inset:auto 0 0 0; height:30%; background:linear-gradient(transparent,#171916d0); }
+.featured-card-tag { z-index:1; }
+.featured-card-tag { position:absolute; left:22px; bottom:20px; font-size:9px; letter-spacing:1.3px; color:#e5e4dc; text-transform:uppercase; }
+.featured-card-tag b { color:var(--lime); margin-right:6px; }
 .featured-section { display:grid; grid-template-columns:53% 47%; background:#e5e4d9; min-height:590px; }
 .featured-copy { padding:80px 12% 70px 10%; display:flex; flex-direction:column; align-items:flex-start; }
 .featured-copy .eyebrow { margin-bottom:35px; }
@@ -160,9 +201,12 @@ button:focus-visible,a:focus-visible,input:focus-visible { outline:2px solid #82
  .bag-button { padding:8px 0 8px 8px; }
  .featured-section { grid-template-columns:1fr; }
  .featured-copy { max-width:640px; }
- .category-art { height:220px; }
- .category-info { padding:20px 15px; }
- .category-info h3 { font-size:24px; }
+ .category-art { height:200px; }
+ .category-info { padding:20px 18px 22px; }
+ .category-info h3 { font-size:26px; }
+ .category-card.is-featured { flex-direction:column-reverse; min-height:0; }
+ .featured-card-art { min-height:380px; }
+ .featured-card-copy { padding:40px 6% 36px; }
  .featured-copy { padding:65px 8% 55px; }
 }
 @media (max-width:680px) {
@@ -179,13 +223,18 @@ button:focus-visible,a:focus-visible,input:focus-visible { outline:2px solid #82
  .section-heading h2 { font-size:58px; }
  .section-heading > p { margin:18px 0 0; max-width:290px; }
  .category-grid { grid-template-columns:1fr; gap:12px; }
- .category-card { display:grid; grid-template-columns:46% 54%; }
- .category-art { height:220px; }
- .category-info { min-height:220px; padding:22px 14px; }
- .category-info h3 { font-size:25px; }
- .category-info p { font-size:9px; }
- .round-link { width:32px; height:32px; right:13px; bottom:14px; }
- .category-art-word { font-size:32px; }
+ .category-art { height:170px; }
+ .category-info { padding:22px 18px 22px; }
+ .category-info h3 { font-size:27px; }
+ .category-info p { font-size:11px; }
+ .round-link { width:34px; height:34px; right:16px; bottom:18px; }
+ .category-art-word { font-size:36px; }
+ .featured-card-art { min-height:320px; }
+ .featured-card-copy { padding:34px 6% 30px; }
+ .is-featured .category-number { margin-bottom:22px; }
+ .is-featured h3 { font-size:clamp(36px,11.5vw,64px); }
+ .is-featured p { font-size:12px; }
+ .featured-card-cta { align-self:stretch; justify-content:space-between; }
  .featured-copy { padding:53px 7% 55px; }
  .featured-copy h2 { font-size:58px; }
  .featured-copy .eyebrow { margin-bottom:27px; }
@@ -285,12 +334,6 @@ button:focus-visible,a:focus-visible,input:focus-visible { outline:2px solid #82
  .header,.announcement { padding-left:max(4.2%,calc((100% - 1320px)/2)); padding-right:max(4.2%,calc((100% - 1320px)/2)); }
 }
 @media (max-width:900px) { :where(section[id],footer[id],.category-card) { scroll-margin-top:68px; } }
-@media (max-width:900px) and (min-width:681px) {
- .category-info { min-height:240px; }
-}
-@media (max-width:380px) {
- .category-card { grid-template-columns:42% 58%; }
-}
 /* entrance uses `translate` so it never fights the parallax `transform` */
 /* ---------- Photo hero ---------- */
 .hero { position:relative; padding:44px 4.2% 26px; }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, ChevronDown, Menu, ShoppingBag } from 'lucide-react'
-import { categories } from '../data/catalog'
+import { categories, categoryLabel } from '../data/catalog'
 import { Wordmark } from './Wordmark'
 
 type HeaderProps = {
@@ -52,7 +52,7 @@ export function Header({ cartCount, activeSection, onOpenMenu, onOpenCart }: Hea
               {categories.map((category) => (
                 <a key={category.id} href={`#category-${category.id}`} onClick={() => setShopOpen(false)}>
                   <span>{category.number}</span>
-                  {category.title.replace('\n', ' ')}
+                  {categoryLabel(category)}
                   <ArrowUpRight size={14} />
                 </a>
               ))}

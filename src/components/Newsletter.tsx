@@ -22,7 +22,7 @@ export function Newsletter() {
   }
 
   return (
-    <section className="newsletter-section" aria-labelledby="newsletter-title">
+    <section className="newsletter-section" id="newsletter" aria-labelledby="newsletter-title">
       <div>
         <Eyebrow>STAY IN THE KNOW</Eyebrow>
         <h2 id="newsletter-title">GOOD THINGS<br /><em>ARE IN MOTION.</em></h2>

@@ -1,5 +1,5 @@
 import { ArrowUpRight, ShoppingBag, X } from 'lucide-react'
-import { categories, navLinks } from '../data/catalog'
+import { categories, categoryLabel, navLinks } from '../data/catalog'
 import { useOverlay } from '../hooks/useOverlay'
 import { Wordmark } from './Wordmark'
 
@@ -37,7 +37,7 @@ export function MobileMenu({ open, cartCount, onClose, onOpenCart }: MobileMenuP
           <span className="micro-label">THE COLLECTIONS</span>
           {categories.map((category) => (
             <a key={category.id} onClick={onClose} href={`#category-${category.id}`}>
-              <span>{category.number}</span>{category.title.replace('\n', ' ')}
+              <span>{category.number}</span>{categoryLabel(category)}
             </a>
           ))}
         </div>

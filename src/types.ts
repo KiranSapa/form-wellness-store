@@ -3,11 +3,22 @@ export type CategoryId = 'men' | 'women' | 'athlete'
 export type Category = {
   id: CategoryId
   number: string
-  title: string
+  /** Who the collection is for, e.g. "Men" */
+  audience: string
+  /** Collection name, e.g. "Vitality" */
+  name: string
   subtitle: string
   description: string
   artWord: string
+  /** Product concepts in development (or, for Performance, the disciplines it serves) */
+  conceptsLabel: string
+  concepts: string[]
+  /** Plain-language claims boundary shown on the card */
+  note: string
   action: string
+  href: string
+  /** The flagship collection gets the largest card and the hero product */
+  featured?: boolean
 }
 
 export type FlavourId = 'citrus-lime' | 'watermelon' | 'wild-berry'
