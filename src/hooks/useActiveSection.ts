@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 
 /** Returns the id of the section currently in view, for navigation highlighting. */
-export function useActiveSection(ids: string[]) {
+export function useActiveSection(ids: string[], resetKey = '') {
   const [active, setActive] = useState('')
   const key = ids.join('|')
 
   useEffect(() => {
+    setActive('')
     if (!('IntersectionObserver' in window)) return
     const observer = new IntersectionObserver(
       (entries) => {
@@ -19,7 +20,7 @@ export function useActiveSection(ids: string[]) {
       if (element) observer.observe(element)
     })
     return () => observer.disconnect()
-  }, [key])
+  }, [key, resetKey])
 
   return active
 }

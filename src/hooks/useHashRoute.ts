@@ -1,0 +1,42 @@
+import { useEffect, useState } from 'react'
+
+export type Route =
+  | { page: 'home'; anchor: string }
+  | { page: 'product'; slug: string }
+  | { page: 'checkout' }
+  | { page: 'tools'; anchor: string }
+
+function parse(hash: string): Route {
+  const product = hash.match(/^#\/products\/([\w-]+)/)
+  if (product) return { page: 'product', slug: product[1] }
+  if (hash.startsWith('#/checkout')) return { page: 'checkout' }
+  const tools = hash.match(/^#\/tools(?:\/([\w-]+))?/)
+  if (tools) return { page: 'tools', anchor: tools[1] ?? '' }
+  return { page: 'home', anchor: hash.replace(/^#/, '') }
+}
+
+/**
+ * Minimal hash router. "#/products/<slug>", "#/checkout" and "#/tools" are pages; any other hash
+ * (e.g. "#collection") is an in-page anchor on the home page. Works on static hosting
+ * with no server rewrites.
+ */
+export function useHashRoute() {
+  const [route, setRoute] = useState<Route>(() => parse(window.location.hash))
+
+  useEffect(() => {
+    const onChange = () => setRoute(parse(window.location.hash))
+    window.addEventListener('hashchange', onChange)
+    return () => window.removeEventListener('hashchange', onChange)
+  }, [])
+
+  return route
+}
+
+export const productHref = (slug: string) => `#/products/${slug}`
+export const CHECKOUT_HREF = '#/checkout'
+export const TOOLS_HREF = '#/tools'
+
+export function navigate(hash: string) {
+  if (window.location.hash === hash) window.dispatchEvent(new HashChangeEvent('hashchange'))
+  else window.location.hash = hash
+}

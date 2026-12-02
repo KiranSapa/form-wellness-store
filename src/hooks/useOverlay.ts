@@ -47,7 +47,7 @@ export function useOverlay<T extends HTMLElement>(open: boolean, onClose: () => 
     return () => {
       document.removeEventListener('keydown', onKey)
       document.body.style.overflow = overflow
-      previouslyFocused?.focus?.()
+      previouslyFocused?.focus?.({ preventScroll: true })
     }
   }, [open])
 

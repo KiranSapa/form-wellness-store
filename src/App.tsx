@@ -1,42 +1,164 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Announcement } from './components/Announcement'
 import { CartDrawer } from './components/CartDrawer'
 import { Categories } from './components/Categories'
+import { Checkout } from './components/Checkout'
+import { Collection, type CollectionFilter } from './components/Collection'
 import { FeaturedProduct } from './components/FeaturedProduct'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { Hero } from './components/Hero'
 import { MobileMenu } from './components/MobileMenu'
+import { MobileStickyCta } from './components/MobileStickyCta'
 import { Newsletter } from './components/Newsletter'
 import { Philosophy } from './components/Philosophy'
 import { Principles } from './components/Principles'
+import type { AddToBag } from './components/ProductCard'
+import { ProductDetail } from './components/ProductDetail'
+import { Science } from './components/Science'
+import { SearchOverlay } from './components/SearchOverlay'
 import { Ticker } from './components/Ticker'
 import { Toast } from './components/Toast'
-import { findFlavour, findProduct, performanceProduct } from './data/catalog'
+import { Tools } from './components/Tools'
+import { WishlistDrawer } from './components/WishlistDrawer'
+import { findFlavour, findProduct, findVariant, performanceProduct, type SortKey } from './data/catalog'
 import { useActiveSection } from './hooks/useActiveSection'
 import { useCart } from './hooks/useCart'
+import { navigate, useHashRoute } from './hooks/useHashRoute'
 import { useToast } from './hooks/useToast'
-import type { FlavourId } from './types'
+import { useWishlist } from './hooks/useWishlist'
+import type { CategoryId, FlavourId, Product } from './types'
 
-const SECTIONS = ['categories', 'performance', 'philosophy', 'footer']
+const SECTIONS = ['categories', 'performance', 'philosophy', 'science', 'collection', 'footer']
+const motionBehaviour = (): ScrollBehavior =>
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [cartOpen, setCartOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [wishlistOpen, setWishlistOpen] = useState(false)
   const [flavourId, setFlavourId] = useState<FlavourId>(performanceProduct.flavours[0].id)
+  const [filter, setFilter] = useState<CollectionFilter>('all')
+  const [query, setQuery] = useState('')
+  const [sort, setSort] = useState<SortKey>('featured')
   const cart = useCart()
+  const wishlist = useWishlist()
   const toast = useToast()
-  const activeSection = useActiveSection(SECTIONS)
+  const route = useHashRoute()
+  const pageKey = route.page === 'product' ? `product:${route.slug}` : route.page
+  const activeSection = useActiveSection(SECTIONS, pageKey)
+  const previousPage = useRef(pageKey)
 
-  const addToCart = useCallback(
-    (productId: string, flavourId: FlavourId) => {
-      const product = findProduct(productId)
-      const flavour = product && findFlavour(product, flavourId)
-      cart.add(productId, flavourId)
-      toast.show(`${flavour?.name ?? 'Item'} added to your demo bag`)
+  // Page changes start at the top; returning home honours the anchor (#collection etc.).
+  useEffect(() => {
+    if (pageKey !== previousPage.current) {
+      if (route.page === 'home') {
+        const anchor = route.anchor
+        requestAnimationFrame(() => {
+          const target = anchor ? document.getElementById(anchor) : null
+          if (target) target.scrollIntoView({ behavior: 'instant' })
+          else window.scrollTo({ top: 0, behavior: 'instant' })
+        })
+      } else {
+        window.scrollTo({ top: 0, behavior: 'instant' })
+      }
+    }
+    previousPage.current = pageKey
+  }, [route, pageKey])
+
+  const addToCart = useCallback<AddToBag>(
+    (line, quantity = 1) => {
+      const product = findProduct(line.productId)
+      const flavour = product && findFlavour(product, line.flavourId)
+      const variant = product && findVariant(product, line.variantId)
+      cart.add(line, quantity)
+      toast.show(
+        `${quantity > 1 ? `${quantity} × ` : ''}${product?.name ?? 'Item'} ${flavour?.name ?? ''}${variant ? ` (${variant.servings})` : ''} added to your bag`,
+      )
     },
     [cart, toast],
   )
+
+  const toggleWishlist = useCallback(
+    (product: Product) => {
+      const saved = wishlist.toggle(product.id)
+      toast.show(saved ? `${product.name} saved to your wishlist` : `${product.name} removed from your wishlist`)
+    },
+    [wishlist, toast],
+  )
+
+  const notify = useCallback(
+    (product: Product) => {
+      toast.show(`Join the list below to hear when ${product.name} launches`)
+      navigate('#newsletter')
+      document.getElementById('newsletter')?.scrollIntoView({ behavior: motionBehaviour() })
+    },
+    [toast],
+  )
+
+  const shopCategory = useCallback((category: CategoryId | 'all') => setFilter(category), [])
+
+  const searchAll = useCallback((value: string) => {
+    setQuery(value)
+    setFilter('all')
+    setSearchOpen(false)
+    navigate('#collection')
+    // Wait for the overlay to close and release the scroll lock before scrolling.
+    window.setTimeout(() => document.getElementById('collection')?.scrollIntoView({ behavior: motionBehaviour() }), 60)
+  }, [])
+
+  let page
+  if (route.page === 'product') {
+    page = (
+      <ProductDetail
+        key={route.slug}
+        slug={route.slug}
+        initialFlavour={flavourId}
+        onAdd={addToCart}
+        onNotify={notify}
+        wishlist={wishlist}
+        onToggleWishlist={toggleWishlist}
+      />
+    )
+  } else if (route.page === 'checkout') {
+    page = <Checkout cart={cart} onToast={toast.show} />
+  } else if (route.page === 'tools') {
+    page = <Tools />
+  } else {
+    page = (
+      <main id="main">
+        <span id="home" className="anchor-top" />
+        <Hero
+          flavours={performanceProduct.flavours}
+          onPickFlavour={(id) => {
+            setFlavourId(id)
+            document.getElementById('performance')?.scrollIntoView({ behavior: motionBehaviour() })
+          }}
+        />
+        <Ticker />
+        <Categories />
+        <FeaturedProduct product={performanceProduct} flavourId={flavourId} onFlavourChange={setFlavourId} onAdd={addToCart} />
+        <Philosophy />
+        <Science />
+        <Collection
+          filter={filter}
+          onFilterChange={setFilter}
+          query={query}
+          onQueryChange={setQuery}
+          sort={sort}
+          onSortChange={setSort}
+          onAdd={addToCart}
+          onNotify={notify}
+          wishlist={wishlist}
+          onToggleWishlist={toggleWishlist}
+        />
+        <Principles />
+        <Newsletter />
+        <MobileStickyCta />
+      </main>
+    )
+  }
 
   return (
     <div className="site-shell">
@@ -44,43 +166,38 @@ function App() {
       <Announcement />
       <Header
         cartCount={cart.count}
-        activeSection={activeSection}
+        wishlistCount={wishlist.count}
+        activeSection={route.page === 'home' ? activeSection : ''}
+        page={pageKey}
         onOpenMenu={() => setMenuOpen(true)}
         onOpenCart={() => setCartOpen(true)}
+        onOpenSearch={() => setSearchOpen(true)}
+        onOpenWishlist={() => setWishlistOpen(true)}
+        onShopCategory={shopCategory}
       />
       <MobileMenu
         open={menuOpen}
         cartCount={cart.count}
+        wishlistCount={wishlist.count}
         onClose={() => setMenuOpen(false)}
         onOpenCart={() => setCartOpen(true)}
+        onOpenSearch={() => setSearchOpen(true)}
+        onOpenWishlist={() => setWishlistOpen(true)}
+        onShopCategory={shopCategory}
       />
 
-      <main id="main">
-        <span id="home" className="anchor-top" />
-        <Hero
-          flavours={performanceProduct.flavours}
-          onPickFlavour={(id) => {
-            setFlavourId(id)
-            document.getElementById('performance')?.scrollIntoView({
-              behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-            })
-          }}
-        />
-        <Ticker />
-        <Categories />
-        <FeaturedProduct
-          product={performanceProduct}
-          flavourId={flavourId}
-          onFlavourChange={setFlavourId}
-          onAdd={addToCart}
-        />
-        <Philosophy />
-        <Principles />
-        <Newsletter />
-      </main>
+      {page}
 
       <Footer />
       <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} cart={cart} />
+      <WishlistDrawer
+        open={wishlistOpen}
+        onClose={() => setWishlistOpen(false)}
+        wishlist={wishlist}
+        onAdd={addToCart}
+        onNotify={notify}
+      />
+      <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} onSeeAll={searchAll} />
       <Toast message={toast.message} />
     </div>
   )

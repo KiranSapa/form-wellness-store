@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, ChevronDown, Menu, ShoppingBag } from 'lucide-react'
+import { ArrowUpRight, ChevronDown, Heart, Menu, Search, ShoppingBag } from 'lucide-react'
 import { categories, categoryLabel } from '../data/catalog'
+import type { CategoryId } from '../types'
 import { Wordmark } from './Wordmark'
 
 type HeaderProps = {
@@ -8,9 +9,24 @@ type HeaderProps = {
   activeSection: string
   onOpenMenu: () => void
   onOpenCart: () => void
+  onOpenSearch: () => void
+  onOpenWishlist: () => void
+  wishlistCount: number
+  page: string
+  onShopCategory: (id: CategoryId | 'all') => void
 }
 
-export function Header({ cartCount, activeSection, onOpenMenu, onOpenCart }: HeaderProps) {
+export function Header({
+  cartCount,
+  activeSection,
+  onOpenMenu,
+  onOpenCart,
+  onOpenSearch,
+  onOpenWishlist,
+  wishlistCount,
+  page,
+  onShopCategory,
+}: HeaderProps) {
   const [shopOpen, setShopOpen] = useState(false)
   const shopRef = useRef<HTMLDivElement>(null)
 
@@ -39,7 +55,7 @@ export function Header({ cartCount, activeSection, onOpenMenu, onOpenCart }: Hea
       <nav className="desktop-nav" aria-label="Main navigation">
         <div className="shop-menu" ref={shopRef}>
           <button
-            className={`nav-trigger ${activeSection === 'categories' ? 'active' : ''}`}
+            className={`nav-trigger ${['categories', 'collection'].includes(activeSection) ? 'active' : ''}`}
             aria-expanded={shopOpen}
             aria-controls="shop-dropdown"
             onClick={() => setShopOpen((open) => !open)}
@@ -50,24 +66,47 @@ export function Header({ cartCount, activeSection, onOpenMenu, onOpenCart }: Hea
             <div className="shop-dropdown" id="shop-dropdown">
               <span className="micro-label">THE COLLECTIONS</span>
               {categories.map((category) => (
-                <a key={category.id} href={`#category-${category.id}`} onClick={() => setShopOpen(false)}>
+                <a
+                  key={category.id}
+                  href="#collection"
+                  onClick={() => {
+                    onShopCategory(category.id)
+                    setShopOpen(false)
+                  }}
+                >
                   <span>{category.number}</span>
                   {categoryLabel(category)}
                   <ArrowUpRight size={14} />
                 </a>
               ))}
-              <a href="#performance" className="dropdown-feature" onClick={() => setShopOpen(false)}>
+              <a
+                href="#collection"
+                onClick={() => {
+                  onShopCategory('all')
+                  setShopOpen(false)
+                }}
+              >
+                <span>ALL</span>Shop all products<ArrowUpRight size={14} />
+              </a>
+              <a href="#/products/form-01" className="dropdown-feature" onClick={() => setShopOpen(false)}>
                 <span>NEW</span>FORM /01 — Creatine + Hydration<ArrowUpRight size={14} />
               </a>
             </div>
           )}
         </div>
         <a href="#philosophy" aria-current={current('philosophy')}>OUR APPROACH</a>
-        <a href="#performance" aria-current={current('performance')}>FORM /01</a>
-        <a href="#footer" aria-current={current('footer')}>CONTACT</a>
+        <a href="#science" aria-current={current('science')}>SCIENCE</a>
+        <a href="#/tools" aria-current={page === 'tools' ? 'page' : undefined}>CALCULATORS</a>
+        <a href="#/products/form-01" aria-current={page === 'product:form-01' ? 'page' : undefined}>FORM /01</a>
       </nav>
       <div className="header-actions">
-        <a className="account-link" href="#footer">ACCOUNT</a>
+        <button className="icon-button header-icon" onClick={onOpenSearch} aria-label="Search products">
+          <Search size={18} />
+        </button>
+        <button className="icon-button header-icon wishlist-trigger" onClick={onOpenWishlist} aria-label={`Open wishlist, ${wishlistCount} saved`}>
+          <Heart size={18} />
+          {wishlistCount > 0 && <i key={wishlistCount} className="bump">{wishlistCount}</i>}
+        </button>
         <button className="bag-button" onClick={onOpenCart} aria-label={`Open shopping bag, ${cartCount} items`}>
           <ShoppingBag size={18} />
           <span>BAG</span>

@@ -8,6 +8,15 @@ A mobile-first React + TypeScript + Vite foundation for FORM, a premium Indian w
 - Responsive editorial homepage and design system (mobile, tablet and wide-screen layouts)
 - Sticky header with a Shop dropdown, active-section highlighting and a slide-in mobile menu
 - Exactly three shopping category entry points
+- Performance science section (Section 7): ingredient cards for electrolytes, creatine and taurine with animated explainer diagrams, an evidence-strength key, further reading and a disclaimer (content in `src/data/science.ts`)
+- Product collection (Section 8): filterable grid with image, name, category, price (shows "Price TBC" until set), flavour selector, rating placeholder, quick add / notify me, and links to product pages
+- Product detail pages via hash routes (`#/products/<slug>`), working on static hosting without server rewrites
+- Store interactions: header search overlay (live results, loading and empty states), collection search, category filter and sort, wishlist (saved in the browser), pack-size and flavour selection, quantity controls, toasts
+- Product detail page for FORM /01: gallery (pouch, sachet close-up, all flavours), 30-serving callout, INR price, pack size, quantity, add to bag, buy now, ingredients and nutrition panels (clearly marked formulation placeholders), benefits, usage placeholder, FAQ accordion, sample reviews (labelled as sample content), shipping info, related products and a sticky mobile add-to-bag bar
+- Bag drawer with line prices, subtotal and free-delivery progress; saved in the browser
+- Demo checkout (`#/checkout`): validated contact/address form, delivery choice, totals, demo order confirmation. No payment details are collected
+- Calculators (`#/tools`): hydration estimate and period/cycle estimate, both run locally and store nothing
+- Prices in `src/data/catalog.ts` are indicative placeholders (₹1,499 / ₹2,799 / ₹549) — replace with confirmed prices before launch
 - FORM /01 Creatine + Hydration flagship concept section, with per-flavour pouch photography
 - Citrus Lime, Watermelon and Wild Berry flavour selector (keyboard-accessible radio group; pouch photo crossfades per flavour; shared with the hero hotspots)
 - Demo shopping bag: separate lines per flavour, quantity stepper, remove, clear bag, item count
@@ -22,12 +31,15 @@ A mobile-first React + TypeScript + Vite foundation for FORM, a premium Indian w
 src/
   App.tsx              Page composition and shared state (cart, toast, overlays)
   types.ts             Shared types (Category, Product, Flavour, CartLine)
-  data/catalog.ts      Categories, flagship product, flavours and nav links
+  data/catalog.ts      Categories, products (price, status, rating), flavours and nav links
+  data/science.ts      Ingredient education copy, evidence levels and references
   hooks/
     useCart.ts         In-memory demo cart (add / set quantity / remove / clear)
     useToast.ts        Single-timer status messages
     useOverlay.ts      Escape, scroll lock, focus trap and focus restore for drawers
     useActiveSection.ts  Highlights the nav link for the section in view
+    useHashRoute.ts    Tiny hash router for #/products/<slug>
+    useInView.ts       Starts reveal animations when a section scrolls into view
   components/          One file per section or reusable UI piece
   styles.css           Design tokens and all styles
 public/favicon.svg

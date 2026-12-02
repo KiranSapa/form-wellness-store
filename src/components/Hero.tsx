@@ -37,7 +37,7 @@ export function Hero({ flavours, onPickFlavour }: HeroProps) {
               <source
                 type="image/webp"
                 srcSet="/images/hero-960.webp 960w, /images/hero-1600.webp 1600w, /images/hero-2400.webp 2400w"
-                sizes="(max-width: 680px) 230vw, 92vw"
+                sizes="(max-width: 680px) 240vw, (max-width: 900px) 92vw, 960px"
               />
               <img
                 className="hero-photo"
@@ -45,7 +45,7 @@ export function Hero({ flavours, onPickFlavour }: HeroProps) {
                 width={2720}
                 height={1133}
                 alt="FORM /01 Creatine + Hydration pouches and single-serve sachets in Citrus Lime, Watermelon and Wild Berry, on sunlit stone"
-                fetchPriority="high"
+                {...{ fetchpriority: 'high' }}
                 decoding="async"
               />
             </picture>

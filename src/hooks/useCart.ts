@@ -1,48 +1,94 @@
-import { useCallback, useMemo, useState } from 'react'
-import type { CartLine, FlavourId } from '../types'
+import { useCallback, useMemo } from 'react'
+import { FREE_SHIPPING_THRESHOLD, findFlavour, findProduct, findVariant } from '../data/catalog'
+import type { CartLine, Flavour, FlavourId, Product, Variant } from '../types'
+import { useStoredState } from './useStoredState'
 
 const MAX_QTY = 10
 
-/** Demo cart held in memory only. Persistence arrives in Phase 2. */
+type LineKey = Pick<CartLine, 'productId' | 'flavourId' | 'variantId'>
+
+export type ResolvedLine = CartLine & { product: Product; flavour: Flavour; variant: Variant; lineTotal: number }
+
+const sameLine = (a: LineKey, b: LineKey) =>
+  a.productId === b.productId && a.flavourId === b.flavourId && a.variantId === b.variantId
+
+const isLines = (value: unknown): value is CartLine[] =>
+  Array.isArray(value) &&
+  value.every(
+    (line) =>
+      line &&
+      typeof line.productId === 'string' &&
+      typeof line.flavourId === 'string' &&
+      typeof line.variantId === 'string' &&
+      Number.isInteger(line.quantity),
+  )
+
+/** Demo cart, saved in this browser only. Lines are unique per product + flavour + pack size. */
 export function useCart() {
-  const [lines, setLines] = useState<CartLine[]>([])
+  const [lines, setLines] = useStoredState<CartLine[]>('form.bag.v2', [], isLines)
 
-  const sameLine = (line: CartLine, productId: string, flavourId: FlavourId) =>
-    line.productId === productId && line.flavourId === flavourId
+  const add = useCallback(
+    (key: LineKey, quantity = 1) => {
+      setLines((current) => {
+        const existing = current.find((line) => sameLine(line, key))
+        if (existing) {
+          return current.map((line) =>
+            sameLine(line, key) ? { ...line, quantity: Math.min(MAX_QTY, line.quantity + quantity) } : line,
+          )
+        }
+        return [...current, { ...key, quantity: Math.min(MAX_QTY, quantity) }]
+      })
+    },
+    [setLines],
+  )
 
-  const add = useCallback((productId: string, flavourId: FlavourId, quantity = 1) => {
-    setLines((current) => {
-      const existing = current.find((line) => sameLine(line, productId, flavourId))
-      if (existing) {
-        return current.map((line) =>
-          sameLine(line, productId, flavourId)
-            ? { ...line, quantity: Math.min(MAX_QTY, line.quantity + quantity) }
-            : line,
-        )
-      }
-      return [...current, { productId, flavourId, quantity: Math.min(MAX_QTY, quantity) }]
-    })
-  }, [])
+  const setQuantity = useCallback(
+    (key: LineKey, quantity: number) => {
+      setLines((current) =>
+        quantity <= 0
+          ? current.filter((line) => !sameLine(line, key))
+          : current.map((line) => (sameLine(line, key) ? { ...line, quantity: Math.min(MAX_QTY, quantity) } : line)),
+      )
+    },
+    [setLines],
+  )
 
-  const setQuantity = useCallback((productId: string, flavourId: FlavourId, quantity: number) => {
-    setLines((current) =>
-      quantity <= 0
-        ? current.filter((line) => !sameLine(line, productId, flavourId))
-        : current.map((line) =>
-            sameLine(line, productId, flavourId) ? { ...line, quantity: Math.min(MAX_QTY, quantity) } : line,
-          ),
-    )
-  }, [])
+  const remove = useCallback(
+    (key: LineKey) => setLines((current) => current.filter((line) => !sameLine(line, key))),
+    [setLines],
+  )
 
-  const remove = useCallback((productId: string, flavourId: FlavourId) => {
-    setLines((current) => current.filter((line) => !sameLine(line, productId, flavourId)))
-  }, [])
+  const clear = useCallback(() => setLines([]), [setLines])
 
-  const clear = useCallback(() => setLines([]), [])
+  /** Lines joined with catalogue data; anything no longer in the catalogue is dropped. */
+  const resolved = useMemo<ResolvedLine[]>(
+    () =>
+      lines.flatMap((line) => {
+        const product = findProduct(line.productId)
+        const flavour = product && findFlavour(product, line.flavourId)
+        const variant = product && findVariant(product, line.variantId)
+        if (!product || !flavour || !variant) return []
+        return [{ ...line, product, flavour, variant, lineTotal: variant.price * line.quantity }]
+      }),
+    [lines],
+  )
 
-  const count = useMemo(() => lines.reduce((sum, line) => sum + line.quantity, 0), [lines])
+  const count = useMemo(() => resolved.reduce((sum, line) => sum + line.quantity, 0), [resolved])
+  const subtotal = useMemo(() => resolved.reduce((sum, line) => sum + line.lineTotal, 0), [resolved])
+  const freeShippingRemaining = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal)
 
-  return { lines, count, add, setQuantity, remove, clear, maxQuantity: MAX_QTY }
+  return {
+    lines: resolved,
+    count,
+    subtotal,
+    freeShippingRemaining,
+    add,
+    setQuantity,
+    remove,
+    clear,
+    maxQuantity: MAX_QTY,
+  }
 }
 
 export type CartApi = ReturnType<typeof useCart>
+export type { FlavourId }

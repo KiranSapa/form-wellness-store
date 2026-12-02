@@ -1,6 +1,7 @@
-import { ArrowUpRight, ShoppingBag, X } from 'lucide-react'
+import { ArrowUpRight, Heart, Search, ShoppingBag, X } from 'lucide-react'
 import { categories, categoryLabel, navLinks } from '../data/catalog'
 import { useOverlay } from '../hooks/useOverlay'
+import type { CategoryId } from '../types'
 import { Wordmark } from './Wordmark'
 
 type MobileMenuProps = {
@@ -8,9 +9,22 @@ type MobileMenuProps = {
   cartCount: number
   onClose: () => void
   onOpenCart: () => void
+  onOpenSearch: () => void
+  onOpenWishlist: () => void
+  wishlistCount: number
+  onShopCategory: (id: CategoryId | 'all') => void
 }
 
-export function MobileMenu({ open, cartCount, onClose, onOpenCart }: MobileMenuProps) {
+export function MobileMenu({
+  open,
+  cartCount,
+  onClose,
+  onOpenCart,
+  onOpenSearch,
+  onOpenWishlist,
+  wishlistCount,
+  onShopCategory,
+}: MobileMenuProps) {
   const panelRef = useOverlay<HTMLElement>(open, onClose)
   if (!open) return null
 
@@ -28,19 +42,53 @@ export function MobileMenu({ open, cartCount, onClose, onOpenCart }: MobileMenuP
           <Wordmark />
           <button className="icon-button" onClick={onClose} aria-label="Close navigation"><X /></button>
         </div>
+        <button
+          type="button"
+          className="mobile-search-trigger"
+          onClick={() => {
+            onClose()
+            onOpenSearch()
+          }}
+        >
+          <Search size={16} aria-hidden="true" /> Search products
+        </button>
         {navLinks.map((link) => (
-          <a key={link.href} onClick={onClose} href={link.href}>
-            {link.label === 'Shop' ? 'Shop categories' : link.label} <ArrowUpRight size={18} />
+          <a
+            key={link.href}
+            onClick={() => {
+              if (link.href === '#collection') onShopCategory('all')
+              onClose()
+            }}
+            href={link.href}
+          >
+            {link.label === 'Shop' ? 'Shop all products' : link.label} <ArrowUpRight size={18} />
           </a>
         ))}
         <div className="mobile-menu-sub">
           <span className="micro-label">THE COLLECTIONS</span>
           {categories.map((category) => (
-            <a key={category.id} onClick={onClose} href={`#category-${category.id}`}>
+            <a
+              key={category.id}
+              onClick={() => {
+                onShopCategory(category.id)
+                onClose()
+              }}
+              href="#collection"
+            >
               <span>{category.number}</span>{categoryLabel(category)}
             </a>
           ))}
         </div>
+        <button
+          type="button"
+          className="text-link mobile-menu-wishlist"
+          onClick={() => {
+            onClose()
+            onOpenWishlist()
+          }}
+        >
+          <Heart size={14} aria-hidden="true" /> WISHLIST ({wishlistCount})
+        </button>
         <button
           className="button button-dark mobile-menu-bag"
           onClick={() => {

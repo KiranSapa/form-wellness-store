@@ -61,7 +61,7 @@ function FeaturedCard({ category, total }: CategoryCardProps) {
   )
 }
 
-/** Men — Vitality and Women — Cycle Care: concepts in development. */
+/** Men's Wellness and Women's Wellness: concepts in development. */
 function CollectionCard({ category, total }: CategoryCardProps) {
   return (
     <article className={`category-card ${category.id}`} id={`category-${category.id}`}>
@@ -77,7 +77,8 @@ function CollectionCard({ category, total }: CategoryCardProps) {
       <div className="category-info">
         <span className="micro-label">{category.subtitle}</span>
         <h3>
-          {category.audience} — <br />
+          {category.audience}
+          <br />
           {category.name}
         </h3>
         <p>{category.description}</p>

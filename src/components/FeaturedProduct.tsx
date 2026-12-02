@@ -1,17 +1,21 @@
-import { Plus } from 'lucide-react'
+import { ArrowUpRight, Plus } from 'lucide-react'
+import { formatPrice, PRICE_NOTE } from '../data/catalog'
+import { productHref } from '../hooks/useHashRoute'
 import type { FlavourId, Product } from '../types'
 import { Eyebrow } from './Eyebrow'
 import { FlavourSelector } from './FlavourSelector'
+import type { AddToBag } from './ProductCard'
 
 type FeaturedProductProps = {
   product: Product
   flavourId: FlavourId
   onFlavourChange: (id: FlavourId) => void
-  onAdd: (productId: string, flavourId: FlavourId) => void
+  onAdd: AddToBag
 }
 
 export function FeaturedProduct({ product, flavourId, onFlavourChange, onAdd }: FeaturedProductProps) {
   const flavour = product.flavours.find((item) => item.id === flavourId) ?? product.flavours[0]
+  const variant = product.variants[0]
 
   return (
     <section className="featured-section" id="performance" aria-labelledby="performance-title">
@@ -49,12 +53,18 @@ export function FeaturedProduct({ product, flavourId, onFlavourChange, onAdd }: 
           {product.ingredients.map((ingredient) => <li key={ingredient}>{ingredient}</li>)}
         </ul>
         <FlavourSelector flavours={product.flavours} value={flavour.id} onChange={onFlavourChange} />
-        <div className="product-meta"><span>{product.format}</span><span>{product.priceLabel}</span></div>
-        <button className="button button-dark add-button" onClick={() => onAdd(product.id, flavour.id)}>
+        <div className="product-meta"><span>{product.format}</span><span>{formatPrice(variant.price)}</span></div>
+        <button
+          className="button button-dark add-button"
+          onClick={() => onAdd({ productId: product.id, flavourId: flavour.id, variantId: variant.id })}
+        >
           ADD {flavour.name.toUpperCase()} TO BAG <Plus size={16} />
         </button>
+        <a className="text-link featured-details-link" href={productHref(product.slug)}>
+          FULL PRODUCT DETAILS <ArrowUpRight size={13} />
+        </a>
         <p className="placeholder-note">
-          Concept preview. Final formulation, nutrition information, pricing and product claims are pending
+          Concept preview. {PRICE_NOTE}. Final formulation, nutrition information and product claims are pending
           verification and approval.
         </p>
       </div>

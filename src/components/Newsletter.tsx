@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { ArrowUpRight, Check } from 'lucide-react'
 import { Eyebrow } from './Eyebrow'
+import { Spinner } from './Spinner'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -9,6 +10,7 @@ export function Newsletter() {
   const [email, setEmail] = useState('')
   const [error, setError] = useState('')
   const [subscribed, setSubscribed] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
 
   const subscribe = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -17,8 +19,12 @@ export function Newsletter() {
       return
     }
     setError('')
-    setSubscribed(true)
-    setEmail('')
+    setSubmitting(true)
+    window.setTimeout(() => {
+      setSubmitting(false)
+      setSubscribed(true)
+      setEmail('')
+    }, 700)
   }
 
   return (
@@ -45,7 +51,9 @@ export function Newsletter() {
               if (subscribed) setSubscribed(false)
             }}
           />
-          <button type="submit" aria-label="Subscribe">{subscribed ? <Check /> : <ArrowUpRight />}</button>
+          <button type="submit" aria-label="Subscribe" disabled={submitting}>
+            {submitting ? <Spinner label="Subscribing" /> : subscribed ? <Check /> : <ArrowUpRight />}
+          </button>
         </div>
         <span id="newsletter-help" className={`form-footnote ${error ? 'error' : ''}`} role="status">
           {error ||

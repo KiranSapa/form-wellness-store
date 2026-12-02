@@ -10,7 +10,7 @@ export function Categories() {
           <Eyebrow>FIND YOUR EVERYDAY</Eyebrow>
           <h2 id="categories-title">WELLNESS IS<br /><em>PERSONAL.</em></h2>
         </div>
-        <p>Three collections, one considered standard. Performance leads; Vitality and Cycle Care are in development.</p>
+        <p>Three collections, one considered standard. Performance leads; Men's and Women's Wellness are in development.</p>
       </div>
       <div className="category-grid">
         {categories.map((category) => (

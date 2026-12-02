@@ -35,19 +35,60 @@ export type Flavour = {
   hotspot: { x: number; y: number }
 }
 
+export type ProductStatus = 'available' | 'coming-soon'
+
+export type Variant = {
+  id: string
+  label: string
+  servings: number
+  /** Price in INR (indicative until confirmed) */
+  price: number
+  note?: string
+}
+
 export type Product = {
   id: string
+  /** URL segment used by the product detail route: #/products/<slug> */
+  slug: string
   name: string
   descriptor: string
   code: string
+  category: CategoryId
+  status: ProductStatus
+  summary: string
   format: string
   ingredients: string[]
+  /** Lowest price in INR ("from" price). null = not yet confirmed (shown as "Price TBC"). */
+  price: number | null
+  /** Pack sizes. Empty for products in development. */
+  variants: Variant[]
+  /** Short search keywords (not shown) */
+  keywords?: string[]
   priceLabel: string
+  /** Rating placeholder until real reviews exist. */
+  rating: { average: number | null; count: number }
   flavours: Flavour[]
 }
+
+export type EvidenceLevel = 1 | 2 | 3
+
+export type Ingredient = {
+  id: 'electrolytes' | 'creatine' | 'taurine'
+  number: string
+  name: string
+  role: string
+  colour: string
+  whatItIs: string
+  whatItDoes: string[]
+  foundIn: string[]
+  evidence: { level: EvidenceLevel; label: string; summary: string }
+}
+
+export type Reference = { label: string; detail: string; url: string }
 
 export type CartLine = {
   productId: string
   flavourId: FlavourId
+  variantId: string
   quantity: number
 }

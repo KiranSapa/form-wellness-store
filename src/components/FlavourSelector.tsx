@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent } from 'react'
+import { useId, useRef, type KeyboardEvent } from 'react'
 import { Check } from 'lucide-react'
 import type { Flavour, FlavourId } from '../types'
 
@@ -6,10 +6,14 @@ type FlavourSelectorProps = {
   flavours: Flavour[]
   value: FlavourId
   onChange: (id: FlavourId) => void
+  /** Compact swatch layout for product cards */
+  compact?: boolean
+  label?: string
 }
 
 /** Accessible single-choice selector (radio group with arrow-key support). */
-export function FlavourSelector({ flavours, value, onChange }: FlavourSelectorProps) {
+export function FlavourSelector({ flavours, value, onChange, compact = false, label = 'CHOOSE YOUR FLAVOUR' }: FlavourSelectorProps) {
+  const labelId = useId()
   const refs = useRef<(HTMLButtonElement | null)[]>([])
 
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -23,11 +27,11 @@ export function FlavourSelector({ flavours, value, onChange }: FlavourSelectorPr
   }
 
   return (
-    <div className="flavour-block">
-      <span className="micro-label" id="flavour-label">
-        CHOOSE YOUR FLAVOUR <b className="flavour-current">— {flavours.find((f) => f.id === value)?.name.toUpperCase()}</b>
+    <div className={`flavour-block ${compact ? 'is-compact' : ''}`}>
+      <span className="micro-label" id={labelId}>
+        {label} <b className="flavour-current">— {flavours.find((f) => f.id === value)?.name.toUpperCase()}</b>
       </span>
-      <div className="flavour-options" role="radiogroup" aria-labelledby="flavour-label">
+      <div className="flavour-options" role="radiogroup" aria-labelledby={labelId}>
         {flavours.map((flavour, index) => {
           const selected = flavour.id === value
           return (
@@ -43,10 +47,11 @@ export function FlavourSelector({ flavours, value, onChange }: FlavourSelectorPr
               onClick={() => onChange(flavour.id)}
               onKeyDown={(event) => onKeyDown(event, index)}
               className={`flavour-option ${selected ? 'selected' : ''}`}
+              title={compact ? flavour.name : undefined}
             >
               <span className="flavour-dot" style={{ background: flavour.colour }} aria-hidden="true" />
-              {flavour.name}
-              {selected && <Check size={13} aria-hidden="true" />}
+              {compact ? <span className="sr-only">{flavour.name}</span> : flavour.name}
+              {selected && !compact && <Check size={13} aria-hidden="true" />}
             </button>
           )
         })}
