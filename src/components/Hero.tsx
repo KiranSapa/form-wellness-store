@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useMotionValueEvent, useScroll } from 'motion/react'
 import { ArrowDownRight, ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play, Plus } from 'lucide-react'
 import { useParallax } from '../hooks/useParallax'
 import type { Flavour, FlavourId } from '../types'
@@ -18,10 +19,14 @@ const FLAVOUR_NOTES: Record<FlavourId, string> = {
 }
 
 const AUTOPLAY_MS = 6500
+/** Scroll distance (px) over which the inset card grows to full width. */
+const EXPAND_PX = 380
+
+type SlideState = { index: number; prev: number; dir: 1 | -1 }
 
 export function Hero({ flavours, onPickFlavour, onShopFlavour }: HeroProps) {
   const [paused, setPaused] = useState(false)
-  const [index, setIndex] = useState(0)
+  const [{ index, prev, dir }, setSlide] = useState<SlideState>({ index: 0, prev: -1, dir: 1 })
   const [holding, setHolding] = useState(false)
   const [reduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const frameRef = useParallax<HTMLDivElement>(!paused && index === 0)
@@ -29,7 +34,41 @@ export function Hero({ flavours, onPickFlavour, onShopFlavour }: HeroProps) {
   const swipeStart = useRef<number | null>(null)
   const total = flavours.length + 1
 
-  const go = useCallback((next: number) => setIndex(((next % total) + total) % total), [total])
+  const trackRef = useRef<HTMLDivElement>(null)
+
+  // Scroll-linked expand: the image starts as an inset card and grows to full width,
+  // while the photo inside settles from a slight zoom. Styles are written straight to the
+  // elements (no motion components), so this only costs Motion's small scroll tracker.
+  const { scrollY } = useScroll()
+  const applyExpand = useCallback(
+    (y: number) => {
+      const frame = frameRef.current
+      const track = trackRef.current
+      if (!frame || !track) return
+      if (reduced) {
+        frame.style.scale = track.style.scale = frame.style.borderRadius = ''
+        return
+      }
+      const p = Math.min(1, Math.max(0, y / EXPAND_PX))
+      frame.style.scale = String(0.9 + 0.1 * p)
+      frame.style.borderRadius = `${18 * (1 - p)}px`
+      track.style.scale = String(1.08 - 0.08 * p)
+    },
+    [frameRef, reduced],
+  )
+  useMotionValueEvent(scrollY, 'change', applyExpand)
+  useEffect(() => applyExpand(scrollY.get()), [applyExpand, scrollY])
+
+  /** Wipe direction follows the requested step (wrapping forward still wipes forward). */
+  const go = useCallback(
+    (next: number) =>
+      setSlide((current) => {
+        const target = ((next % total) + total) % total
+        if (target === current.index) return current
+        return { index: target, prev: current.index, dir: next > current.index ? 1 : -1 }
+      }),
+    [total],
+  )
 
   // Autoplay: stops when paused, hovered/focused, or when reduced motion is preferred.
   useEffect(() => {
@@ -44,6 +83,8 @@ export function Hero({ flavours, onPickFlavour, onShopFlavour }: HeroProps) {
       if (slide) (slide as HTMLElement & { inert: boolean }).inert = i !== index
     })
   }, [index])
+
+  const slideState = (i: number) => (i === index ? 'is-active' : i === prev ? 'is-leaving' : '')
 
   const onPointerDown = (event: PointerEvent) => {
     if (event.pointerType !== 'mouse') swipeStart.current = event.clientX
@@ -92,9 +133,14 @@ export function Hero({ flavours, onPickFlavour, onShopFlavour }: HeroProps) {
         onPointerUp={onPointerUp}
         onPointerCancel={() => (swipeStart.current = null)}
       >
-        <div className="hero-track" style={{ translate: `${-index * 100}% 0` }} aria-live={paused || holding ? 'polite' : 'off'}>
+        <div
+          ref={trackRef}
+          className={`hero-track ${prev >= 0 ? 'has-moved' : ''}`}
+          data-dir={dir === 1 ? 'next' : 'prev'}
+          aria-live={paused || holding ? 'polite' : 'off'}
+        >
           <div
-            className={`hero-slide hero-slide--scene ${index === 0 ? 'is-active' : ''}`}
+            className={`hero-slide hero-slide--scene ${slideState(0)}`}
             ref={(element) => {
               slideRefs.current[0] = element
             }}
@@ -140,7 +186,6 @@ export function Hero({ flavours, onPickFlavour, onShopFlavour }: HeroProps) {
                 ))}
               </div>
             </div>
-            <div className="hero-light" aria-hidden="true" />
             <div className="hero-visual-label" aria-hidden="true">
               <span>FORM /01 — CREATINE + HYDRATION</span>
               <span>CONCEPT RENDER</span>
@@ -149,7 +194,7 @@ export function Hero({ flavours, onPickFlavour, onShopFlavour }: HeroProps) {
           {flavours.map((flavour, i) => (
             <div
               key={flavour.id}
-              className={`hero-slide hero-slide--flavour ${index === i + 1 ? 'is-active' : ''}`}
+              className={`hero-slide hero-slide--flavour ${slideState(i + 1)}`}
               style={{ ['--spot' as string]: flavour.colour }}
               ref={(element) => {
                 slideRefs.current[i + 1] = element

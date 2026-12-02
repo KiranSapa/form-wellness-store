@@ -344,18 +344,15 @@ button:focus-visible,a:focus-visible,input:focus-visible { outline:2px solid #82
 @keyframes copy-in { from { opacity:0; translate:0 24px; } }
 .hero-description { color:#686b62; max-width:380px; font-size:13px; line-height:1.85; margin:0; }
 .hero-ctas { display:flex; flex-wrap:wrap; align-items:center; gap:27px; margin-top:28px; }
-.hero-frame { --mx:0; --my:0; position:relative; margin:38px auto 0; width:100%; aspect-ratio:2720/1133; overflow:hidden; background:#e6dccd; container-type:inline-size; isolation:isolate; animation:frame-reveal 1.5s .1s cubic-bezier(.65,0,.2,1) both; }
-@keyframes frame-reveal { from { clip-path:inset(22% 8% 0 8%); } to { clip-path:inset(0 0 0 0); } }
+.hero-frame { --mx:0; --my:0; position:relative; margin:38px auto 0; width:100%; aspect-ratio:2720/1133; overflow:hidden; background:#e6dccd; container-type:inline-size; isolation:isolate; transform-origin:50% 0; }
 /* stage keeps the photo's aspect; on narrow frames it pans across all three pouches */
 .hero-stage { position:absolute; top:0; left:0; height:100%; aspect-ratio:2720/1133; animation:hero-pan 22s ease-in-out infinite alternate; }
 @keyframes hero-pan { from { translate:0 0; } to { translate:calc(-100% + 100cqw) 0; } }
-.hero-zoom { position:absolute; inset:0; transform-origin:50% 62%; transform:translate3d(calc(var(--mx) * -14px), calc(var(--my) * -9px), 0) scale(1.04); transition:transform 1s cubic-bezier(.2,.7,.2,1); animation:ken-burns 20s ease-in-out infinite alternate; will-change:transform; }
-@keyframes ken-burns { from { scale:1; } to { scale:1.06; } }
+.hero-zoom { position:absolute; inset:0; transform-origin:50% 62%; transform:translate3d(calc(var(--mx) * -8px), calc(var(--my) * -5px), 0) scale(1.04); transition:transform 1s cubic-bezier(.2,.7,.2,1); animation:ken-burns 20s ease-in-out infinite alternate; will-change:transform; }
+@keyframes ken-burns { from { scale:1; } to { scale:1.04; } }
 .hero-stage picture { display:block; height:100%; }
 .hero-photo { display:block; width:100%; height:100%; object-fit:cover; animation:photo-in 2s .1s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes photo-in { from { scale:1.14; filter:brightness(1.12) saturate(.8); } }
-.hero-light { position:absolute; z-index:1; inset:-20% -60%; pointer-events:none; background:linear-gradient(105deg,transparent 40%,#fff4df70 49%,#fff4df1f 53%,transparent 60%); mix-blend-mode:soft-light; translate:-60% 0; animation:light-sweep 12s 2s cubic-bezier(.45,0,.25,1) infinite; }
-@keyframes light-sweep { 0% { translate:-60% 0; } 50%,100% { translate:60% 0; } }
 .hotspot { position:absolute; z-index:2; margin:-15px 0 0 -15px; display:flex; align-items:center; gap:9px; border:0; background:none; padding:0; cursor:pointer; opacity:0; animation:hotspot-in .6s cubic-bezier(.2,.7,.2,1) forwards; }
 @keyframes hotspot-in { from { opacity:0; scale:.5; } to { opacity:1; scale:1; } }
 .hotspot-dot { position:relative; width:30px; height:30px; border-radius:50%; background:#f4f2ebeb; color:var(--ink); display:grid; place-items:center; box-shadow:0 6px 18px #2a241a33; transition:background .2s,color .2s,transform .2s; }
@@ -365,6 +362,7 @@ button:focus-visible,a:focus-visible,input:focus-visible { outline:2px solid #82
 .hotspot-label { background:#f4f2ebee; padding:8px 11px; border-left:3px solid var(--spot); font-size:8px; letter-spacing:1.3px; font-weight:700; white-space:nowrap; opacity:0; translate:-8px 0; transition:opacity .25s,translate .25s; }
 .hotspot:hover .hotspot-label,.hotspot:focus-visible .hotspot-label { opacity:1; translate:0 0; }
 .hero-frame.is-paused,.hero-frame.is-paused * { animation-play-state:paused !important; }
+.hero-frame.is-paused .hero-slide { animation-play-state:running !important; }
 /* hold still while someone is aiming at a hotspot */
 .hero-frame:hover .hero-zoom,.hero-frame:hover .hero-stage,.hero-frame:focus-within .hero-zoom,.hero-frame:focus-within .hero-stage { animation-play-state:paused; }
 .hero-frame.is-paused .hotspot { opacity:1; }
@@ -412,7 +410,7 @@ button:focus-visible,a:focus-visible,input:focus-visible { outline:2px solid #82
  .hero-stage { animation:none; translate:calc((-100% + 100cqw) / 2) 0; }
  .hero-zoom { animation:none; transform:none; }
  .hotspot { opacity:1; animation:none; }
- .hotspot-dot::after,.hero-light,.motion-toggle { display:none; }
+ .hotspot-dot::after,.motion-toggle { display:none; }
  .pouch-photo { transition:none; }
 }
 /* ---------- Section 7: Performance science ---------- */
@@ -974,8 +972,17 @@ button:focus-visible,a:focus-visible,input:focus-visible { outline:2px solid #82
 @media (max-width:380px) { .hero h1 { font-size:clamp(40px,12vw,48px); } }
 
 /* ---------- Hero carousel ---------- */
-.hero-track { position:absolute; inset:0; display:flex; transition:translate .8s cubic-bezier(.65,0,.2,1); }
-.hero-slide { position:relative; flex:0 0 100%; height:100%; overflow:hidden; }
+.hero-track { position:absolute; inset:0; }
+/* Slides are stacked. The incoming slide wipes open over the outgoing one, which eases back. */
+.hero-slide { position:absolute; inset:0; overflow:hidden; visibility:hidden; }
+.hero-slide.is-active { visibility:visible; z-index:2; }
+.hero-slide.is-leaving { visibility:visible; z-index:1; }
+.has-moved .hero-slide.is-active { animation:wipe-next .9s cubic-bezier(.65,0,.2,1) both; }
+.has-moved[data-dir=prev] .hero-slide.is-active { animation-name:wipe-prev; }
+.has-moved .hero-slide.is-leaving { animation:recede .9s cubic-bezier(.65,0,.2,1) both; }
+@keyframes wipe-next { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0 0 0 0); } }
+@keyframes wipe-prev { from { clip-path:inset(0 0 0 100%); } to { clip-path:inset(0 0 0 0); } }
+@keyframes recede { to { scale:.95; filter:brightness(.8); } }
 .hero-slide--flavour { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); background:color-mix(in srgb,var(--spot) 22%,#f4efe6); }
 .flavour-slide-copy { display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:16px; padding:0 9% 0 12%; }
 .flavour-slide-copy .micro-label { font-size:10px; color:color-mix(in srgb,var(--spot) 70%,#222); }
@@ -983,13 +990,13 @@ button:focus-visible,a:focus-visible,input:focus-visible { outline:2px solid #82
 .flavour-slide-copy p { margin:0; font-size:14px; line-height:1.65; color:#4d4a43; max-width:340px; }
 .flavour-slide-copy .button { margin-top:6px; }
 .flavour-slide-media { position:relative; overflow:hidden; }
-.flavour-slide-media img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 58%; scale:1.08; transition:scale 1.6s cubic-bezier(.2,.7,.2,1); }
+.flavour-slide-media img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 58%; scale:1.08; transition:scale 1.6s .25s cubic-bezier(.2,.7,.2,1); }
 .hero-slide.is-active .flavour-slide-media img { scale:1; }
 .hero-slide--flavour .flavour-slide-copy > * { opacity:0; translate:0 18px; transition:opacity .6s,translate .6s cubic-bezier(.2,.7,.2,1); }
-.hero-slide--flavour.is-active .flavour-slide-copy > * { opacity:1; translate:0 0; }
-.hero-slide--flavour.is-active .flavour-slide-copy > :nth-child(2) { transition-delay:.12s; }
-.hero-slide--flavour.is-active .flavour-slide-copy > :nth-child(3) { transition-delay:.22s; }
-.hero-slide--flavour.is-active .flavour-slide-copy > :nth-child(4) { transition-delay:.3s; }
+.hero-slide--flavour.is-active .flavour-slide-copy > * { opacity:1; translate:0 0; transition-delay:.35s; }
+.hero-slide--flavour.is-active .flavour-slide-copy > :nth-child(2) { transition-delay:.47s; }
+.hero-slide--flavour.is-active .flavour-slide-copy > :nth-child(3) { transition-delay:.57s; }
+.hero-slide--flavour.is-active .flavour-slide-copy > :nth-child(4) { transition-delay:.65s; }
 .carousel-controls { position:absolute; z-index:4; right:18px; bottom:14px; display:flex; align-items:center; gap:10px; background:#f4f2ebd9; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); padding:5px; }
 .carousel-arrow { width:34px; height:34px; border:0; background:transparent; display:grid; place-items:center; cursor:pointer; color:var(--ink); }
 .carousel-arrow:hover { background:var(--ink); color:white; }

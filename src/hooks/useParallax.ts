@@ -21,7 +21,8 @@ export function useParallax<T extends HTMLElement>(enabled: boolean) {
       return
     }
 
-    const area = element.closest('section') ?? element
+    // Only react while the pointer is over the image itself.
+    const area = element
     let frame = 0
     const onMove = (event: PointerEvent) => {
       cancelAnimationFrame(frame)
