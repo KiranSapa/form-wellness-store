@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
 import { useMotionValueEvent, useScroll } from 'motion/react'
 import { ArrowDownRight, ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play, Plus } from 'lucide-react'
+import { keyAmounts } from '../data/productContent'
 import { useParallax } from '../hooks/useParallax'
 import type { Flavour, FlavourId } from '../types'
 import { Eyebrow } from './Eyebrow'
@@ -110,12 +111,12 @@ export function Hero({ flavours, onPickFlavour, onShopFlavour }: HeroProps) {
   return (
     <section className="hero" aria-labelledby="hero-title">
       <div className="hero-copy">
-        <Eyebrow>WELLNESS, WITH INTENTION</Eyebrow>
+        <Eyebrow>CREATINE + HYDRATION, IN ONE SACHET</Eyebrow>
         <h1 id="hero-title">STAY IN<br /><em>FORM.</em></h1>
         <div className="hero-side">
           <p className="hero-description">
-            Introducing FORM /01 — creatine, hydration, taurine and magnesium in one considered daily ritual.
-            Thoughtfully made for the way you live, move and perform.
+            FORM /01 puts creatine, electrolytes, taurine and magnesium in one single-serve sachet. Three flavours,
+            30 servings a pouch, and every ingredient explained.
           </p>
           <div className="hero-ctas">
             <a className="button button-dark" href="#performance">DISCOVER FORM /01 <ArrowUpRight size={16} /></a>
@@ -218,6 +219,14 @@ export function Hero({ flavours, onPickFlavour, onShopFlavour }: HeroProps) {
                 <span className="micro-label">FLAVOUR {String(i + 1).padStart(2, '0')} / {String(flavours.length).padStart(2, '0')}</span>
                 <h2>{flavour.name}</h2>
                 <p>{FLAVOUR_NOTES[flavour.id]} FORM /01 Creatine + Hydration, 30 single-serve sachets.</p>
+                <dl className="flavour-amounts" aria-label="Per serving">
+                  {keyAmounts.map((item) => (
+                    <div key={item.name}>
+                      <dt>{item.label ? <abbr title={item.label}>{item.name}</abbr> : item.name}</dt>
+                      <dd>{item.amount}</dd>
+                    </div>
+                  ))}
+                </dl>
                 <button type="button" className="button button-dark" onClick={() => onShopFlavour(flavour.id)}>
                   SHOP {flavour.name.toUpperCase()} <ArrowUpRight size={15} />
                 </button>

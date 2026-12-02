@@ -11,7 +11,6 @@ import { Hero } from './components/Hero'
 import { MobileMenu } from './components/MobileMenu'
 import { MobileStickyCta } from './components/MobileStickyCta'
 import { Newsletter } from './components/Newsletter'
-import { Philosophy } from './components/Philosophy'
 import type { AddToBag } from './components/ProductCard'
 import { ProductDetail } from './components/ProductDetail'
 import { Science } from './components/Science'
@@ -27,7 +26,7 @@ import { useToast } from './hooks/useToast'
 import { useWishlist } from './hooks/useWishlist'
 import type { FlavourId, Product } from './types'
 
-const SECTIONS = ['performance', 'science', 'philosophy', 'categories', 'collection', 'footer']
+const SECTIONS = ['performance', 'science', 'categories', 'collection', 'footer']
 const motionBehaviour = (): ScrollBehavior =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
 
@@ -136,7 +135,6 @@ function App() {
         {/* What it is → why you can trust it → what else is coming → buy. */}
         <FeaturedProduct product={performanceProduct} flavourId={flavourId} onFlavourChange={setFlavourId} onAdd={addToCart} />
         <Science />
-        <Philosophy />
         <Categories />
         <Collection
           query={query}

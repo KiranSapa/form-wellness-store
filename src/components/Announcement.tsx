@@ -28,7 +28,7 @@ const offers = [
     short: `10 SACHETS FOR ${formatPrice(sampler.price)}`,
     href: productHref(sampler.slug),
   },
-  { text: 'INTRODUCING A MORE INTENTIONAL APPROACH TO WELLNESS', short: 'WELLNESS, WITH INTENTION', href: '#philosophy' },
+  { text: 'EVERY INGREDIENT EXPLAINED — SEE WHAT’S INSIDE', short: 'SEE WHAT’S INSIDE', href: '#science' },
 ].filter((offer): offer is Offer => Boolean(offer))
 
 const ROTATE_MS = 3800

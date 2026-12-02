@@ -86,7 +86,6 @@ export function Header({
           )}
         </div>
         <a href="#science" aria-current={current('science')}>SCIENCE</a>
-        <a href="#philosophy" aria-current={current('philosophy')}>OUR APPROACH</a>
         <a href="#/tools" aria-current={page === 'tools' ? 'page' : undefined}>CALCULATORS</a>
         <a href="#/products/form-01" aria-current={page === 'product:form-01' ? 'page' : undefined}>FORM /01</a>
       </nav>

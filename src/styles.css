@@ -36,7 +36,7 @@ button { color: inherit; }
 .mobile-menu-button { display:none; }
 .eyebrow,.micro-label { font-size:11px; letter-spacing:1.6px; font-weight:700; display:flex; align-items:center; gap:10px; }
 .eyebrow-line { width:24px; height:1px; background:currentColor; display:inline-block; }
-.hero h1,.section-heading h2,.featured-copy h2,.philosophy-section h2,.newsletter-section h2 { font-family:var(--serif); font-size:clamp(64px,8.6vw,122px); line-height:.91; letter-spacing:-.085em; font-weight:600; margin:38px 0 25px; }
+.hero h1,.section-heading h2,.featured-copy h2,.newsletter-section h2 { font-family:var(--serif); font-size:clamp(64px,8.6vw,122px); line-height:.91; letter-spacing:-.085em; font-weight:600; margin:38px 0 25px; }
 h1 em,h2 em { font-style:normal; color:#8b8d80; }
 .button { min-height:49px; padding:0 20px; display:inline-flex; justify-content:center; align-items:center; gap:22px; border:0; cursor:pointer; font-size:11px; font-weight:700; letter-spacing:1.1px; transition:transform .2s,background .2s; }
 .button:hover { transform:translateY(-2px); }
@@ -130,14 +130,6 @@ h1 em,h2 em { font-style:normal; color:#8b8d80; }
 .product-meta { display:flex; justify-content:space-between; width:100%; margin-top:23px; padding:13px 0; border-top:1px solid #c9c9be; font-size:11px; letter-spacing:1px; color:#73766c; }
 .add-button { width:100%; justify-content:space-between; }
 .placeholder-note { font-size:11px; line-height:1.6; color:#85877c; margin:12px 0 0; }
-.philosophy-section { background:#1c201a; color:#f2f1e8; padding-top:100px; padding-bottom:93px; }
-.philosophy-top { display:flex; justify-content:space-between; align-items:center; color:#d2d4c7; }
-.philosophy-aside { font-size:11px; letter-spacing:1.5px; color:#8f9586; }
-.philosophy-section h2 { font-size:clamp(44px,5vw,72px); line-height:.98; letter-spacing:-.08em; margin:70px 0 52px; }
-.philosophy-section h2 em { color:var(--lime); }
-.philosophy-bottom { display:flex; justify-content:space-between; align-items:flex-end; }
-.philosophy-bottom p { max-width:430px; color:#aeb1a5; font-size:14px; line-height:1.9; margin:0; }
-.philosophy-bottom .text-link { color:#f2f1e8; border-color:#62675a; }
 .newsletter-section { padding:76px 8.2%; background:#e6e5da; display:flex; justify-content:space-between; align-items:flex-end; gap:40px; }
 .newsletter-section h2 { font-size:clamp(36px,4vw,56px); margin:25px 0 15px; }
 .newsletter-section > div > p { color:#75776c; font-size:13px; }
@@ -227,12 +219,6 @@ button:focus-visible,a:focus-visible,input:focus-visible { outline:2px solid #82
  .product-meta { font-size:11px; gap:12px; }
  .add-button { gap:10px; }
  .cart-summary .button { font-size:11px; }
- .philosophy-section { padding:68px 5% 65px; }
- .philosophy-top { align-items:flex-start; }
- .philosophy-aside { font-size:11px; text-align:right; }
- .philosophy-section h2 { font-size:clamp(43px,11.5vw,66px); margin:58px 0 35px; }
- .philosophy-bottom { display:block; }
- .philosophy-bottom p { font-size:13px; margin-bottom:25px; }
  .newsletter-section { padding:60px 5%; display:block; }
  .newsletter-section h2 { font-size:clamp(34px,10vw,40px); }
  .newsletter-form { width:100%; min-width:0; margin-top:38px; }
@@ -743,6 +729,7 @@ button:focus-visible,a:focus-visible,input:focus-visible { outline:2px solid #82
 .spec-table tbody th { font-weight:600; }
 .spec-table td { color:#5f6259; }
 .spec-table .tbc { font-weight:700; color:#a38a2a; white-space:nowrap; }
+.spec-table .amount { font-weight:700; color:var(--ink); white-space:nowrap; }
 .spec-table.nutrition td,.spec-table.nutrition thead th:not(:first-child) { text-align:right; }
 .usage-steps { margin:0; padding-left:20px; display:grid; gap:12px; font-size:15px; line-height:1.6; color:#45483f; }
 .shipping-list { list-style:none; margin:0; padding:0; display:grid; gap:12px; }
@@ -956,19 +943,21 @@ button:focus-visible,a:focus-visible,input:focus-visible { outline:2px solid #82
 @keyframes wipe-prev { from { clip-path:inset(0 0 0 100%); } to { clip-path:inset(0 0 0 0); } }
 @keyframes recede { to { scale:.95; filter:brightness(.8); } }
 .hero-slide--flavour { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); background:color-mix(in srgb,var(--spot) 22%,#f4efe6); }
-.flavour-slide-copy { display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:16px; padding:0 9% 0 12%; }
+.flavour-slide-copy { display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:14px; padding:0 6% 0 10%; }
 .flavour-slide-copy .micro-label { font-size:12px; color:color-mix(in srgb,var(--spot) 70%,#222); }
 .flavour-slide-copy h2 { font-family:var(--serif); font-size:clamp(36px,4.6vw,66px); letter-spacing:-.065em; line-height:.92; margin:0; font-weight:700; color:color-mix(in srgb,var(--spot) 60%,#111); }
 .flavour-slide-copy p { margin:0; font-size:15px; line-height:1.65; color:#4d4a43; max-width:340px; }
 .flavour-slide-copy .button { margin-top:6px; }
 .flavour-slide-media { position:relative; overflow:hidden; }
-.flavour-slide-media img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 58%; scale:1.08; transition:scale 1.6s .25s cubic-bezier(.2,.7,.2,1); }
+/* Whole photo, never cropped: sized to fit inside the column and centred. */
+.flavour-slide-media img { position:absolute; top:50%; left:50%; translate:-50% -50%; width:auto; height:auto; max-width:86%; max-height:86%; box-shadow:0 28px 50px -28px #2a241a73; scale:1.04; transition:scale 1.6s .25s cubic-bezier(.2,.7,.2,1); }
 .hero-slide.is-active .flavour-slide-media img { scale:1; }
 .hero-slide--flavour .flavour-slide-copy > * { opacity:0; translate:0 18px; transition:opacity .6s,translate .6s cubic-bezier(.2,.7,.2,1); }
 .hero-slide--flavour.is-active .flavour-slide-copy > * { opacity:1; translate:0 0; transition-delay:.35s; }
 .hero-slide--flavour.is-active .flavour-slide-copy > :nth-child(2) { transition-delay:.47s; }
 .hero-slide--flavour.is-active .flavour-slide-copy > :nth-child(3) { transition-delay:.57s; }
 .hero-slide--flavour.is-active .flavour-slide-copy > :nth-child(4) { transition-delay:.65s; }
+.hero-slide--flavour.is-active .flavour-slide-copy > :nth-child(5) { transition-delay:.73s; }
 .carousel-controls { position:absolute; z-index:4; right:18px; bottom:14px; display:flex; align-items:center; gap:10px; background:#f4f2ebd9; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); padding:5px; }
 .carousel-arrow { width:34px; height:34px; border:0; background:transparent; display:grid; place-items:center; cursor:pointer; color:var(--ink); }
 .carousel-arrow:hover { background:var(--ink); color:white; }
@@ -999,16 +988,15 @@ button:focus-visible,a:focus-visible,input:focus-visible { outline:2px solid #82
 
 /* ---------- Readability floor ----------
    Body copy at 16px (15px on phones) with line lengths to suit; labels never below 11px. */
-.hero-description,.section-heading > p,.featured-intro,.philosophy-bottom p,.category-info p,.is-featured p,
+.hero-description,.section-heading > p,.featured-intro,.category-info p,.is-featured p,
 .ingredient-body p,.product-info-summary,.benefit-grid p,.review-card p,.product-details p,
 .newsletter-section > div > p,.footer-brand p,.tool-intro { font-size:16px; line-height:1.65; }
 .hero-description { max-width:440px; }
 .section-heading > p { max-width:360px; }
 .featured-intro { max-width:460px; }
-.philosophy-bottom p { max-width:520px; }
 .category-info p { max-width:380px; }
 @media (max-width:680px) {
- .hero-description,.section-heading > p,.featured-intro,.philosophy-bottom p,.category-info p,.is-featured p,
+ .hero-description,.section-heading > p,.featured-intro,.category-info p,.is-featured p,
  .ingredient-body p,.product-info-summary,.benefit-grid p,.review-card p,.product-details p,
  .newsletter-section > div > p,.footer-brand p,.tool-intro { font-size:15px; }
 }
@@ -1016,3 +1004,30 @@ button:focus-visible,a:focus-visible,input:focus-visible { outline:2px solid #82
 /* Announcement offers: shorter wording on phones so nothing is cut off */
 .offer-short { display:none; }
 @media (max-width:520px) { .offer-long { display:none; } .offer-short { display:inline; } }
+
+/* Science and Collections share the paper background; a hairline keeps them apart. */
+.categories-section { border-top:1px solid var(--line); }
+
+/* Per-serving amounts on the flavour slides */
+.flavour-amounts { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:0; margin:2px 0 0; width:100%; max-width:440px; border-top:1px solid color-mix(in srgb,var(--spot) 30%,#0000); }
+.flavour-amounts > div { padding:10px 10px 0 0; }
+.flavour-amounts > div + div { padding-left:12px; border-left:1px solid color-mix(in srgb,var(--spot) 22%,#0000); }
+.flavour-amounts dt { font-size:11px; letter-spacing:.08em; text-transform:uppercase; font-weight:600; color:color-mix(in srgb,var(--spot) 55%,#333); white-space:nowrap; }
+.flavour-amounts dt abbr { text-decoration:none; cursor:help; }
+.flavour-amounts dd { margin:4px 0 0; font-family:var(--serif); font-size:clamp(18px,1.7vw,24px); font-weight:600; letter-spacing:-.03em; color:#1c201a; white-space:nowrap; }
+@media (max-width:1100px) and (min-width:681px) { .flavour-slide-copy p { display:none; } }
+/* Phones: a taller frame, photo on top and copy underneath instead of text over the image. */
+@media (max-width:680px) {
+ .hero-frame { aspect-ratio:4/5; }
+ .hero-slide--flavour { grid-template-columns:1fr; grid-template-rows:minmax(0,1fr) auto; }
+ .hero-slide--flavour .flavour-slide-media { position:relative; inset:auto; order:-1; }
+ .hero-slide--flavour .flavour-slide-copy { justify-content:flex-start; gap:10px; padding:4px 6% 70px; background:none; }
+ .hero-slide--flavour .flavour-slide-copy .micro-label { color:color-mix(in srgb,var(--spot) 70%,#222); }
+ .hero-slide--flavour .flavour-slide-copy h2 { color:color-mix(in srgb,var(--spot) 60%,#111); font-size:34px; }
+ .hero-slide--flavour .flavour-slide-copy p { display:none; }
+ .hero-slide--flavour .flavour-slide-copy .button { background:var(--ink); color:white; }
+ .flavour-slide-media img { max-height:92%; }
+ .flavour-amounts > div + div { padding-left:8px; }
+ .flavour-amounts dt { font-size:11px; letter-spacing:.02em; }
+ .flavour-amounts dd { font-size:17px; }
+}

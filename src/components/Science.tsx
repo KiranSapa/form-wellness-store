@@ -71,7 +71,7 @@ export function Science() {
         <Info size={14} aria-hidden="true" />
         <span>
           General education, not medical advice. This section describes the ingredients, not the effects of FORM /01;
-          amounts per serving will be published with the verified formulation. Speak to a doctor before using
+          FORM /01 amounts per sachet are listed on its product page. Speak to a doctor before using
           supplements if you are pregnant or breastfeeding, have a kidney or heart condition, or take medication.
         </span>
       </p>

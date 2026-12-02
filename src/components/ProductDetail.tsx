@@ -254,14 +254,14 @@ export function ProductDetail({ slug, initialFlavour, onAdd, onNotify, wishlist,
           <section className="pdp-section pdp-split" aria-label="Ingredients and nutrition">
             <div>
               <h2 className="pdp-heading" id="ingredients-title">WHAT’S <em>INSIDE.</em></h2>
-              <span className="placeholder-flag">FORMULATION PLACEHOLDER · AMOUNTS TO BE CONFIRMED</span>
+              <span className="placeholder-flag">PER SACHET · FLAVOURING AMOUNT TO BE CONFIRMED</span>
               <table className="spec-table" aria-labelledby="ingredients-title">
                 <thead>
                   <tr><th scope="col">Ingredient</th><th scope="col">Purpose</th><th scope="col">Per serving</th></tr>
                 </thead>
                 <tbody>
                   {formulation.map((row) => (
-                    <tr key={row.name}><th scope="row">{row.name}</th><td>{row.role}</td><td className="tbc">{row.amount}</td></tr>
+                    <tr key={row.name}><th scope="row">{row.name}</th><td>{row.role}</td><td className={row.amount === 'TBC' ? 'tbc' : 'amount'}>{row.amount}</td></tr>
                   ))}
                 </tbody>
               </table>
