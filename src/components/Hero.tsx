@@ -20,8 +20,8 @@ export function Hero({ flavours, onPickFlavour }: HeroProps) {
         <h1 id="hero-title">STAY IN<br /><em>FORM.</em></h1>
         <div className="hero-side">
           <p className="hero-description">
-            Introducing FORM /01 — creatine and hydration in one considered daily ritual. Thoughtfully made for the
-            way you live, move and perform.
+            Introducing FORM /01 — creatine, hydration, taurine and magnesium in one considered daily ritual.
+            Thoughtfully made for the way you live, move and perform.
           </p>
           <div className="hero-ctas">
             <a className="button button-dark" href="#performance">DISCOVER FORM /01 <ArrowUpRight size={16} /></a>
