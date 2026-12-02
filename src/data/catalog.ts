@@ -231,6 +231,10 @@ export function searchProducts(query: string, list: Product[] = products) {
   })
 }
 
+/** Where a collection link should land: the shop if it has products on sale, otherwise the Collections section. */
+export const categoryShopHref = (id: CategoryId) =>
+  products.some((product) => product.category === id && product.status === 'available') ? '#collection' : '#categories'
+
 export const navLinks = [
   { href: '#collection', label: 'Shop' },
   { href: '#philosophy', label: 'Our approach' },

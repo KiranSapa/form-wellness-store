@@ -11,11 +11,11 @@ export function Philosophy() {
       <h2 id="philosophy-title">WELLNESS ISN'T<br />A FINISH LINE.<br /><em>IT'S HOW YOU SHOW UP.</em></h2>
       <div className="philosophy-bottom">
         <p>
-          We believe everyday wellness should feel clear, considered and built around real life. FORM is being
-          created with a focus on thoughtful product development, ingredient transparency and the rituals that help
-          you feel ready for your day.
+          <strong>Know what goes in.</strong> Every FORM product will list each ingredient, how much is in it and how
+          strong the research behind it really is, so you can decide for yourself. Made to fit the routine you already
+          have, not a new one.
         </p>
-        <a href="#principles" className="text-link">GET TO KNOW FORM <ArrowUpRight size={15} /></a>
+        <a href="#science" className="text-link">SEE WHAT'S INSIDE <ArrowUpRight size={15} /></a>
       </div>
     </section>
   )

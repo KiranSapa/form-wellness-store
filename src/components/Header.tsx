@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, ChevronDown, Heart, Menu, Search, ShoppingBag } from 'lucide-react'
-import { categories, categoryLabel } from '../data/catalog'
-import type { CategoryId } from '../types'
+import { categories, categoryLabel, categoryShopHref } from '../data/catalog'
 import { Wordmark } from './Wordmark'
 
 type HeaderProps = {
@@ -13,7 +12,6 @@ type HeaderProps = {
   onOpenWishlist: () => void
   wishlistCount: number
   page: string
-  onShopCategory: (id: CategoryId | 'all') => void
 }
 
 export function Header({
@@ -25,7 +23,6 @@ export function Header({
   onOpenWishlist,
   wishlistCount,
   page,
-  onShopCategory,
 }: HeaderProps) {
   const [shopOpen, setShopOpen] = useState(false)
   const shopRef = useRef<HTMLDivElement>(null)
@@ -68,11 +65,8 @@ export function Header({
               {categories.map((category) => (
                 <a
                   key={category.id}
-                  href="#collection"
-                  onClick={() => {
-                    onShopCategory(category.id)
-                    setShopOpen(false)
-                  }}
+                  href={categoryShopHref(category.id)}
+                  onClick={() => setShopOpen(false)}
                 >
                   <span>{category.number}</span>
                   {categoryLabel(category)}
@@ -81,10 +75,7 @@ export function Header({
               ))}
               <a
                 href="#collection"
-                onClick={() => {
-                  onShopCategory('all')
-                  setShopOpen(false)
-                }}
+                onClick={() => setShopOpen(false)}
               >
                 <span>ALL</span>Shop all products<ArrowUpRight size={14} />
               </a>

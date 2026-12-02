@@ -3,7 +3,7 @@ import { Announcement } from './components/Announcement'
 import { CartDrawer } from './components/CartDrawer'
 import { Categories } from './components/Categories'
 import { Checkout } from './components/Checkout'
-import { Collection, type CollectionFilter } from './components/Collection'
+import { Collection } from './components/Collection'
 import { FeaturedProduct } from './components/FeaturedProduct'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
@@ -12,22 +12,20 @@ import { MobileMenu } from './components/MobileMenu'
 import { MobileStickyCta } from './components/MobileStickyCta'
 import { Newsletter } from './components/Newsletter'
 import { Philosophy } from './components/Philosophy'
-import { Principles } from './components/Principles'
 import type { AddToBag } from './components/ProductCard'
 import { ProductDetail } from './components/ProductDetail'
 import { Science } from './components/Science'
 import { SearchOverlay } from './components/SearchOverlay'
-import { Ticker } from './components/Ticker'
 import { Toast } from './components/Toast'
 import { Tools } from './components/Tools'
 import { WishlistDrawer } from './components/WishlistDrawer'
-import { findFlavour, findProduct, findVariant, performanceProduct, type SortKey } from './data/catalog'
+import { findFlavour, findProduct, findVariant, performanceProduct } from './data/catalog'
 import { useActiveSection } from './hooks/useActiveSection'
 import { useCart } from './hooks/useCart'
 import { navigate, productHref, useHashRoute } from './hooks/useHashRoute'
 import { useToast } from './hooks/useToast'
 import { useWishlist } from './hooks/useWishlist'
-import type { CategoryId, FlavourId, Product } from './types'
+import type { FlavourId, Product } from './types'
 
 const SECTIONS = ['categories', 'performance', 'philosophy', 'science', 'collection', 'footer']
 const motionBehaviour = (): ScrollBehavior =>
@@ -39,9 +37,7 @@ function App() {
   const [searchOpen, setSearchOpen] = useState(false)
   const [wishlistOpen, setWishlistOpen] = useState(false)
   const [flavourId, setFlavourId] = useState<FlavourId>(performanceProduct.flavours[0].id)
-  const [filter, setFilter] = useState<CollectionFilter>('all')
   const [query, setQuery] = useState('')
-  const [sort, setSort] = useState<SortKey>('featured')
   const cart = useCart()
   const wishlist = useWishlist()
   const toast = useToast()
@@ -97,11 +93,8 @@ function App() {
     [toast],
   )
 
-  const shopCategory = useCallback((category: CategoryId | 'all') => setFilter(category), [])
-
   const searchAll = useCallback((value: string) => {
     setQuery(value)
-    setFilter('all')
     setSearchOpen(false)
     navigate('#collection')
     // Wait for the overlay to close and release the scroll lock before scrolling.
@@ -140,24 +133,18 @@ function App() {
             navigate(productHref(performanceProduct.slug))
           }}
         />
-        <Ticker />
         <Categories />
         <FeaturedProduct product={performanceProduct} flavourId={flavourId} onFlavourChange={setFlavourId} onAdd={addToCart} />
         <Philosophy />
         <Science />
         <Collection
-          filter={filter}
-          onFilterChange={setFilter}
           query={query}
           onQueryChange={setQuery}
-          sort={sort}
-          onSortChange={setSort}
           onAdd={addToCart}
           onNotify={notify}
           wishlist={wishlist}
           onToggleWishlist={toggleWishlist}
         />
-        <Principles />
         <Newsletter />
         <MobileStickyCta />
       </main>
@@ -177,7 +164,6 @@ function App() {
         onOpenCart={() => setCartOpen(true)}
         onOpenSearch={() => setSearchOpen(true)}
         onOpenWishlist={() => setWishlistOpen(true)}
-        onShopCategory={shopCategory}
       />
       <MobileMenu
         open={menuOpen}
@@ -187,7 +173,6 @@ function App() {
         onOpenCart={() => setCartOpen(true)}
         onOpenSearch={() => setSearchOpen(true)}
         onOpenWishlist={() => setWishlistOpen(true)}
-        onShopCategory={shopCategory}
       />
 
       {page}

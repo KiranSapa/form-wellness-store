@@ -1,35 +1,28 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Search, X } from 'lucide-react'
-import { categories, categoryLabel, searchProducts, sortOptions, sortProducts, type SortKey } from '../data/catalog'
+import { searchProducts, sortProducts } from '../data/catalog'
 import type { WishlistApi } from '../hooks/useWishlist'
-import type { CategoryId, Product } from '../types'
+import type { Product } from '../types'
 import type { AddToBag } from './ProductCard'
 import { Eyebrow } from './Eyebrow'
 import { ProductCard } from './ProductCard'
 
-export type CollectionFilter = 'all' | CategoryId
-
 type CollectionProps = {
-  filter: CollectionFilter
-  onFilterChange: (filter: CollectionFilter) => void
   query: string
   onQueryChange: (query: string) => void
-  sort: SortKey
-  onSortChange: (sort: SortKey) => void
   onAdd: AddToBag
   onNotify: (product: Product) => void
   wishlist: WishlistApi
   onToggleWishlist: (product: Product) => void
 }
 
-/** Section 8 — Product collection: search, category filter, sort, loading and empty states. */
+/**
+ * Section 8 — The shop. Only products you can buy today are listed here; the coming-soon
+ * range lives in the collections section above, so the grid isn't padded with "notify me" cards.
+ */
 export function Collection({
-  filter,
-  onFilterChange,
   query,
   onQueryChange,
-  sort,
-  onSortChange,
   onAdd,
   onNotify,
   wishlist,
@@ -47,22 +40,13 @@ export function Collection({
     setLoading(true)
     const timer = window.setTimeout(() => setLoading(false), 380)
     return () => window.clearTimeout(timer)
-  }, [filter, query, sort])
+  }, [query])
 
-  const searched = useMemo(() => searchProducts(query), [query])
   const visible = useMemo(
-    () => sortProducts(filter === 'all' ? searched : searched.filter((product) => product.category === filter), sort),
-    [searched, filter, sort],
+    () => sortProducts(searchProducts(query).filter((product) => product.status === 'available'), 'featured'),
+    [query],
   )
-  const options: { id: CollectionFilter; label: string; count: number }[] = [
-    { id: 'all', label: 'All', count: searched.length },
-    ...categories.map((category) => ({
-      id: category.id,
-      label: categoryLabel(category),
-      count: searched.filter((product) => product.category === category.id).length,
-    })),
-  ]
-  const hasRefinement = filter !== 'all' || query.trim() !== ''
+  const hasRefinement = query.trim() !== ''
 
   return (
     <section className="collection-section section-pad" id="collection" aria-labelledby="collection-title">
@@ -71,7 +55,10 @@ export function Collection({
           <Eyebrow>THE COLLECTION</Eyebrow>
           <h2 id="collection-title">SHOP<br /><em>FORM.</em></h2>
         </div>
-        <p>FORM /01 is available to preview now. The rest of the range is in development — join the list to hear first.</p>
+        <p>
+          Two ways to start with FORM /01: the 30-serving pouch, or a 10-sachet pack to try it first. Men's and
+          Women's Wellness are in development — <a href="#categories">see what's coming</a>.
+        </p>
       </div>
 
       <div className="collection-toolbar">
@@ -91,30 +78,9 @@ export function Collection({
             </button>
           )}
         </div>
-        <label className="sort-control">
-          <span className="micro-label">SORT</span>
-          <select value={sort} onChange={(event) => onSortChange(event.target.value as SortKey)}>
-            {sortOptions.map((option) => (
-              <option key={option.id} value={option.id}>{option.label}</option>
-            ))}
-          </select>
-        </label>
       </div>
 
       <div className="collection-toolbar collection-toolbar--filters">
-        <div className="filter-chips" role="group" aria-label="Filter products by category">
-          {options.map((option) => (
-            <button
-              key={option.id}
-              type="button"
-              className={`filter-chip ${filter === option.id ? 'active' : ''}`}
-              aria-pressed={filter === option.id}
-              onClick={() => onFilterChange(option.id)}
-            >
-              {option.label} <span>{option.count}</span>
-            </button>
-          ))}
-        </div>
         <span className="collection-count" aria-live="polite">
           {loading ? 'LOADING…' : `${visible.length} ${visible.length === 1 ? 'PRODUCT' : 'PRODUCTS'}`}
         </span>
@@ -138,6 +104,7 @@ export function Collection({
               product={product}
               onAdd={onAdd}
               onNotify={onNotify}
+              quickAdd={false}
               saved={wishlist.has(product.id)}
               onToggleWishlist={() => onToggleWishlist(product)}
             />
@@ -147,17 +114,16 @@ export function Collection({
         <div className="empty-state">
           <Search size={26} aria-hidden="true" />
           <h3>NOTHING MATCHES{query ? ` “${query.trim()}”` : ''}.</h3>
-          <p>Try a different word — a flavour, an ingredient or a collection name.</p>
+          <p>Try a flavour or an ingredient. Men's and Women's Wellness products aren't in the shop yet.</p>
           {hasRefinement && (
             <button
               type="button"
               className="button button-dark"
               onClick={() => {
                 onQueryChange('')
-                onFilterChange('all')
               }}
             >
-              CLEAR SEARCH AND FILTERS
+              CLEAR SEARCH
             </button>
           )}
         </div>

@@ -28,6 +28,8 @@ export function Hero({ flavours, onPickFlavour, onShopFlavour }: HeroProps) {
   const [paused, setPaused] = useState(false)
   const [{ index, prev, dir }, setSlide] = useState<SlideState>({ index: 0, prev: -1, dir: 1 })
   const [holding, setHolding] = useState(false)
+  /** Autoplay runs one lap (back to the first slide) and stops; any manual navigation also ends it. */
+  const [autoDone, setAutoDone] = useState(false)
   const [reduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const frameRef = useParallax<HTMLDivElement>(!paused && index === 0)
   const slideRefs = useRef<(HTMLDivElement | null)[]>([])
@@ -70,12 +72,21 @@ export function Hero({ flavours, onPickFlavour, onShopFlavour }: HeroProps) {
     [total],
   )
 
-  // Autoplay: stops when paused, hovered/focused, or when reduced motion is preferred.
+  // Autoplay: one lap only. Holds while paused, hovered/focused, or when reduced motion is preferred.
   useEffect(() => {
-    if (paused || holding || reduced) return
-    const timer = window.setTimeout(() => go(index + 1), AUTOPLAY_MS)
+    if (autoDone || paused || holding || reduced) return
+    const timer = window.setTimeout(() => {
+      go(index + 1)
+      if (index === total - 1) setAutoDone(true)
+    }, AUTOPLAY_MS)
     return () => window.clearTimeout(timer)
-  }, [index, paused, holding, reduced, go])
+  }, [index, autoDone, paused, holding, reduced, go, total])
+
+  /** Navigation chosen by the visitor: go there and stop autoplay for good. */
+  const goManual = (next: number) => {
+    setAutoDone(true)
+    go(next)
+  }
 
   // Off-screen slides are inert, so their links and hotspots can't be tabbed to.
   useEffect(() => {
@@ -93,7 +104,7 @@ export function Hero({ flavours, onPickFlavour, onShopFlavour }: HeroProps) {
     if (swipeStart.current === null) return
     const delta = event.clientX - swipeStart.current
     swipeStart.current = null
-    if (Math.abs(delta) > 45) go(index + (delta < 0 ? 1 : -1))
+    if (Math.abs(delta) > 45) goManual(index + (delta < 0 ? 1 : -1))
   }
 
   return (
@@ -126,8 +137,8 @@ export function Hero({ flavours, onPickFlavour, onShopFlavour }: HeroProps) {
           if (!event.currentTarget.contains(event.relatedTarget as Node)) setHolding(false)
         }}
         onKeyDown={(event) => {
-          if (event.key === 'ArrowRight') go(index + 1)
-          if (event.key === 'ArrowLeft') go(index - 1)
+          if (event.key === 'ArrowRight') goManual(index + 1)
+          if (event.key === 'ArrowLeft') goManual(index - 1)
         }}
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
@@ -238,7 +249,7 @@ export function Hero({ flavours, onPickFlavour, onShopFlavour }: HeroProps) {
           {paused ? 'PLAY' : 'PAUSE'}
         </button>
         <div className="carousel-controls">
-          <button type="button" className="carousel-arrow" onClick={() => go(index - 1)} aria-label="Previous slide">
+          <button type="button" className="carousel-arrow" onClick={() => goManual(index - 1)} aria-label="Previous slide">
             <ChevronLeft size={18} />
           </button>
           <div className="carousel-dots" role="group" aria-label="Choose slide">
@@ -249,13 +260,13 @@ export function Hero({ flavours, onPickFlavour, onShopFlavour }: HeroProps) {
                 className={`carousel-dot ${i === index ? 'active' : ''}`}
                 aria-label={i === 0 ? 'Slide 1: all flavours' : `Slide ${i + 1}: ${flavours[i - 1].name}`}
                 aria-current={i === index ? 'true' : undefined}
-                onClick={() => go(i)}
+                onClick={() => goManual(i)}
               >
-                {i === index && !paused && !holding && !reduced && <i key={index} style={{ animationDuration: `${AUTOPLAY_MS}ms` }} />}
+                {i === index && !autoDone && !paused && !holding && !reduced && <i key={index} style={{ animationDuration: `${AUTOPLAY_MS}ms` }} />}
               </button>
             ))}
           </div>
-          <button type="button" className="carousel-arrow" onClick={() => go(index + 1)} aria-label="Next slide">
+          <button type="button" className="carousel-arrow" onClick={() => goManual(index + 1)} aria-label="Next slide">
             <ChevronRight size={18} />
           </button>
         </div>
