@@ -24,7 +24,7 @@ import { WishlistDrawer } from './components/WishlistDrawer'
 import { findFlavour, findProduct, findVariant, performanceProduct, type SortKey } from './data/catalog'
 import { useActiveSection } from './hooks/useActiveSection'
 import { useCart } from './hooks/useCart'
-import { navigate, useHashRoute } from './hooks/useHashRoute'
+import { navigate, productHref, useHashRoute } from './hooks/useHashRoute'
 import { useToast } from './hooks/useToast'
 import { useWishlist } from './hooks/useWishlist'
 import type { CategoryId, FlavourId, Product } from './types'
@@ -134,6 +134,10 @@ function App() {
           onPickFlavour={(id) => {
             setFlavourId(id)
             document.getElementById('performance')?.scrollIntoView({ behavior: motionBehaviour() })
+          }}
+          onShopFlavour={(id) => {
+            setFlavourId(id)
+            navigate(productHref(performanceProduct.slug))
           }}
         />
         <Ticker />
