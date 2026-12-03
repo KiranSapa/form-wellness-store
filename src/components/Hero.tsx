@@ -1,3 +1,4 @@
+import { copy, sectionVisible } from '../data/content'
 import { flavourImage, flavourSrcSet } from '../data/catalog'
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
 import { useMotionValueEvent, useScroll } from 'motion/react'
@@ -112,16 +113,13 @@ export function Hero({ flavours, onPickFlavour, onShopFlavour }: HeroProps) {
   return (
     <section className="hero" aria-labelledby="hero-title">
       <div className="hero-copy">
-        <Eyebrow>CREATINE + HYDRATION, IN ONE SACHET</Eyebrow>
-        <h1 id="hero-title">STAY IN<br /><em>FORM.</em></h1>
+        <Eyebrow>{copy('hero.eyebrow')}</Eyebrow>
+        <h1 id="hero-title">{copy('hero.titleTop')}<br /><em>{copy('hero.titleAccent')}</em></h1>
         <div className="hero-side">
-          <p className="hero-description">
-            FORM /01 puts creatine, electrolytes, taurine and magnesium in one single-serve sachet. Three flavours,
-            30 servings a pouch, and every ingredient explained.
-          </p>
+          <p className="hero-description">{copy('hero.body')}</p>
           <div className="hero-ctas">
-            <a className="button button-dark" href="#performance">DISCOVER FORM /01 <ArrowUpRight size={16} /></a>
-            <a className="text-link" href="#science">WHAT'S INSIDE <ArrowDownRight size={15} /></a>
+            <a className="button button-dark" href="#performance">{copy('hero.primaryLabel')} <ArrowUpRight size={16} /></a>
+            {sectionVisible('science') && <a className="text-link" href="#science">{copy('hero.secondaryLabel')} <ArrowDownRight size={15} /></a>}
           </div>
         </div>
       </div>
@@ -163,23 +161,27 @@ export function Hero({ flavours, onPickFlavour, onShopFlavour }: HeroProps) {
           >
             <div className="hero-stage">
               <div className="hero-zoom">
-                <picture>
-                  <source
-                    type="image/webp"
-                    srcSet="/images/hero-960.webp 960w, /images/hero-1600.webp 1600w, /images/hero-2400.webp 2400w"
-                    sizes="(max-width: 680px) 240vw, 92vw"
-                  />
-                  <img
-                    className="hero-photo"
-                    src="/images/hero-1600.jpg"
-                    width={2720}
-                    height={1133}
-                    alt="FORM /01 Creatine + Hydration pouches and single-serve sachets in Citrus Lime, Watermelon and Wild Berry, on sunlit stone"
-                    {...{ fetchpriority: 'high' }}
-                    decoding="async"
-                  />
-                </picture>
-                {flavours.map((flavour, index) => (
+                {copy('hero.image') ? (
+                  <img className="hero-photo" src={copy('hero.image')} width={2720} height={1133} alt={copy('hero.imageAlt')} {...{ fetchpriority: 'high' }} decoding="async" />
+                ) : (
+                  <picture>
+                    <source
+                      type="image/webp"
+                      srcSet="/images/hero-960.webp 960w, /images/hero-1600.webp 1600w, /images/hero-2400.webp 2400w"
+                      sizes="(max-width: 680px) 240vw, 92vw"
+                    />
+                    <img
+                      className="hero-photo"
+                      src="/images/hero-1600.jpg"
+                      width={2720}
+                      height={1133}
+                      alt="FORM /01 Creatine + Hydration pouches and single-serve sachets in Citrus Lime, Watermelon and Wild Berry, on sunlit stone"
+                      {...{ fetchpriority: 'high' }}
+                      decoding="async"
+                    />
+                  </picture>
+                )}
+                {!copy('hero.image') && flavours.map((flavour, index) => (
                   <button
                     key={flavour.id}
                     type="button"
@@ -283,7 +285,7 @@ export function Hero({ flavours, onPickFlavour, onShopFlavour }: HeroProps) {
       </div>
 
       <div className="hero-bottom-note">
-        <span>SCIENCE-LED WELLNESS</span>
+        <span>{copy('hero.footnote')}</span>
         <span className="hero-flavour-list">
           {flavours.map((flavour) => (
             <i key={flavour.id} style={{ background: flavour.colour }} aria-hidden="true" />

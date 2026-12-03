@@ -1,3 +1,4 @@
+import { linkVisible } from '../data/content'
 import { ArrowUpRight, Heart, Search, ShoppingBag, User, X } from 'lucide-react'
 import { categories, categoryLabel, categoryShopHref, navLinks } from '../data/catalog'
 import { useOverlay } from '../hooks/useOverlay'
@@ -53,7 +54,7 @@ export function MobileMenu({
         >
           <Search size={16} aria-hidden="true" /> Search products
         </button>
-        {navLinks.map((link) => (
+        {navLinks.filter((link) => linkVisible(link.href)).map((link) => (
           <a
             key={link.href}
             onClick={onClose}

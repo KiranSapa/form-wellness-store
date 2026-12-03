@@ -1,3 +1,4 @@
+import type { SiteContent } from '../../shared/content'
 import type { Category, CategoryId, Flavour, Product, Variant } from '../types'
 
 /**
@@ -286,6 +287,7 @@ export type ApiProduct = {
 }
 
 export type ApiCatalog = {
+  content?: Partial<SiteContent>
   products: ApiProduct[]
   settings: { standardShipping: number; expressShipping: number; freeShippingThreshold: number }
 }

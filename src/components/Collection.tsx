@@ -1,3 +1,4 @@
+import { copy, sectionVisible } from '../data/content'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Search, X } from 'lucide-react'
 import { searchProducts, sortProducts } from '../data/catalog'
@@ -52,12 +53,12 @@ export function Collection({
     <section className="collection-section section-pad" id="collection" aria-labelledby="collection-title">
       <div className="section-heading">
         <div>
-          <Eyebrow>THE COLLECTION</Eyebrow>
-          <h2 id="collection-title">SHOP<br /><em>FORM.</em></h2>
+          <Eyebrow>{copy('collection.eyebrow')}</Eyebrow>
+          <h2 id="collection-title">{copy('collection.titleTop')}<br /><em>{copy('collection.titleAccent')}</em></h2>
         </div>
         <p>
-          Two ways to start with FORM /01: the 30-serving pouch, or a 10-sachet pack to try it first. Men's and
-          Women's Wellness are in development — <a href="#categories">see what's coming</a>.
+          {copy('collection.body')}
+          {sectionVisible('categories') && <> <a href="#categories">See the collections</a>.</>}
         </p>
       </div>
 

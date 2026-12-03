@@ -1,3 +1,4 @@
+import { copy, sectionVisible } from '../data/content'
 import { useEffect, useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { FREE_SHIPPING_THRESHOLD, formatPrice, performanceProduct, products } from '../data/catalog'
@@ -15,6 +16,11 @@ const buildOffers = () => {
   const bigPack = packs.find((variant) => variant.id === '60')
   const smallPack = packs.find((variant) => variant.id === '30')
   const saving = bigPack && smallPack ? smallPack.price * 2 - bigPack.price : 0
+  const custom: Offer[] = [1, 2, 3].flatMap((n) => {
+    const text = copy(`offer.${n}.text`)
+    return text ? [{ text, short: text, href: copy(`offer.${n}.link`) || '#collection' }] : []
+  })
+  if (custom.length) return custom
   return [
     {
       text: `FREE DELIVERY ON ORDERS OVER ${formatPrice(FREE_SHIPPING_THRESHOLD)}`,
@@ -31,7 +37,7 @@ const buildOffers = () => {
       short: `10 SACHETS FOR ${formatPrice(sampler.price)}`,
       href: productHref(sampler.slug),
     },
-    { text: 'EVERY INGREDIENT EXPLAINED — SEE WHAT’S INSIDE', short: 'SEE WHAT’S INSIDE', href: '#science' },
+    sectionVisible('science') && { text: 'EVERY INGREDIENT EXPLAINED — SEE WHAT’S INSIDE', short: 'SEE WHAT’S INSIDE', href: '#science' },
   ].filter((offer): offer is Offer => Boolean(offer))
 }
 
@@ -67,11 +73,11 @@ export function Announcement() {
           <span className="offer-short">{offer.short}</span> <ArrowUpRight size={11} />
         </a>
         <span className="offer-dots" aria-hidden="true">
-          {offers.map((item, i) => <i key={item.text} className={i === index ? 'active' : ''} />)}
+          {offers.map((_, i) => <i key={i} className={i === index ? 'active' : ''} />)}
         </span>
       </div>
       <span className="announcement-right">
-        DESIGNED IN INDIA <span className="tiny-dot" /> MADE FOR EVERY DAY
+        {copy('offer.note')} <span className="tiny-dot" /> MADE FOR EVERY DAY
       </span>
     </div>
   )

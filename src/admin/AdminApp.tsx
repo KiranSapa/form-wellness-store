@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { ApiError } from '../lib/api'
 import { Coupons } from './Coupons'
+import { HomePage } from './HomePage'
 import { Inventory } from './Inventory'
 import { Orders } from './Orders'
 import { Overview } from './Overview'
@@ -61,7 +62,7 @@ export default function AdminApp({ section, id }: { section: string; id: string 
   if (me === undefined) return <p className="adm-login" role="status">Checking your session…</p>
   if (me === null) return <Login onSignedIn={setMe} />
 
-  const tabs = [['overview', 'Overview'], ['orders', 'Orders'], ['products', 'Products'], ['inventory', 'Inventory'], ...(me.role === 'admin' ? [['coupons', 'Coupons']] : [])]
+  const tabs = [['overview', 'Overview'], ['orders', 'Orders'], ['products', 'Products'], ['inventory', 'Inventory'], ...(me.role === 'admin' ? [['coupons', 'Coupons'], ['home', 'Home page']] : [])]
   const current = tabs.some(([key]) => key === section) ? section : 'overview'
 
   return (
@@ -81,6 +82,7 @@ export default function AdminApp({ section, id }: { section: string; id: string 
         {current === 'products' && <Products key={id} id={id} role={me.role} />}
         {current === 'inventory' && <Inventory />}
         {current === 'coupons' && <Coupons />}
+        {current === 'home' && <HomePage />}
       </main>
     </div>
   )

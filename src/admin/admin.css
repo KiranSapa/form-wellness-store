@@ -69,3 +69,15 @@
 .adm-login form { width:min(100%,380px); display:flex; flex-direction:column; gap:16px; }
 .adm-login h1 { margin:0 0 6px; }
 .adm-login a { text-align:center; text-decoration:underline; font-size:14px; }
+.adm-group { border:1px solid var(--line); background:#fffef8; padding:0 18px; margin-bottom:10px; }
+.adm-group[open] { padding-bottom:18px; display:block; }
+.adm-group summary { cursor:pointer; font-weight:700; padding:16px 0; }
+.adm-group .field { margin-top:14px; max-width:720px; }
+.adm .field > label { font-size:12px; }
+.adm-reset { align-self:flex-start; font-size:13px; min-height:32px; }
+.adm-sections { list-style:none; margin:0; padding:0; }
+.adm-sections li { display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px; padding:8px 0; border-bottom:1px solid var(--line); }
+.adm-sections li > span { flex:1; min-width:140px; font-weight:600; }
+.adm-move { width:44px; height:44px; display:grid; place-items:center; border:1px solid #a9ab9f; background:#fffef8; cursor:pointer; }
+.adm-move:disabled { opacity:.35; cursor:default; }
+.adm-hero-preview { width:min(100%,360px); height:auto; }

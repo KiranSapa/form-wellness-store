@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
+import { Fragment, Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { Account } from './components/Account'
 import { Announcement } from './components/Announcement'
 import { CartDrawer } from './components/CartDrawer'
@@ -21,6 +21,7 @@ import { Toast } from './components/Toast'
 import { Tools } from './components/Tools'
 import { WishlistDrawer } from './components/WishlistDrawer'
 import { findFlavour, findProduct, findVariant, performanceProduct } from './data/catalog'
+import { sectionOrder } from './data/content'
 import { useActiveSection } from './hooks/useActiveSection'
 import { useCart } from './hooks/useCart'
 import { navigate, productHref, useHashRoute } from './hooks/useHashRoute'
@@ -151,19 +152,25 @@ function App() {
             navigate(productHref(performanceProduct.slug))
           }}
         />
-        {/* What it is → why you can trust it → what else is coming → buy. */}
-        <FeaturedProduct product={performanceProduct} flavourId={flavourId} onFlavourChange={setFlavourId} onAdd={addToCart} />
-        <Science />
-        <Categories />
-        <Collection
-          query={query}
-          onQueryChange={setQuery}
-          onAdd={addToCart}
-          onNotify={notify}
-          wishlist={wishlist}
-          onToggleWishlist={toggleWishlist}
-        />
-        <Newsletter />
+        {/* Order and visibility are set in the admin dashboard. */}
+        {sectionOrder().map((id) => (
+          <Fragment key={id}>
+            {id === 'featured' && <FeaturedProduct product={performanceProduct} flavourId={flavourId} onFlavourChange={setFlavourId} onAdd={addToCart} />}
+            {id === 'science' && <Science />}
+            {id === 'categories' && <Categories />}
+            {id === 'collection' && (
+              <Collection
+                query={query}
+                onQueryChange={setQuery}
+                onAdd={addToCart}
+                onNotify={notify}
+                wishlist={wishlist}
+                onToggleWishlist={toggleWishlist}
+              />
+            )}
+            {id === 'newsletter' && <Newsletter />}
+          </Fragment>
+        ))}
         <MobileStickyCta />
       </main>
     )

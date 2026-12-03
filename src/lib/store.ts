@@ -1,3 +1,4 @@
+import { applyContent } from '../data/content'
 import { applyCatalog, type ApiCatalog } from '../data/catalog'
 
 /**
@@ -23,6 +24,7 @@ export async function loadStore() {
     if (!response.ok) store.mode = 'unavailable'
     else if (data.configured) {
       applyCatalog(data)
+      applyContent(data.content)
       store.mode = 'live'
       store.payment = data.paymentMode ?? 'disabled'
     }

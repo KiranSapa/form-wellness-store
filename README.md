@@ -116,6 +116,10 @@ Next.js and Tailwind were not adopted: the site already worked on Vite and Cloud
 4. Production: `npx wrangler secret put SUPABASE_URL` and `npx wrangler secret put SUPABASE_SECRET_KEY`.
 5. The dashboard is at `/#/admin`.
 
+### Editing the home page
+
+The **Home page** tab in the dashboard edits the offer bar, hero (text and photo), section headings, collection descriptions, and section order and visibility. Run `supabase/migrations/003_site_content.sql` first. The editable fields are defined in `shared/content.ts`.
+
 ### Customer accounts
 
 Shoppers can sign up, sign in, reset a password and see their order history at `/#/account`. Guest checkout stays available.

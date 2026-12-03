@@ -1,3 +1,4 @@
+import { sectionVisible } from '../data/content'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, ChevronDown, Heart, Menu, Search, ShoppingBag, User, UserCheck } from 'lucide-react'
 import { categories, categoryLabel, categoryShopHref } from '../data/catalog'
@@ -89,7 +90,7 @@ export function Header({
             </div>
           )}
         </div>
-        <a href="#science" aria-current={current('science')}>SCIENCE</a>
+        {sectionVisible('science') && <a href="#science" aria-current={current('science')}>SCIENCE</a>}
         <a href="#/tools" aria-current={page === 'tools' ? 'page' : undefined}>CALCULATORS</a>
         <a href="#/products/form-01" aria-current={page === 'product:form-01' ? 'page' : undefined}>FORM /01</a>
       </nav>

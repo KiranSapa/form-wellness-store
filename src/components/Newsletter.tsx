@@ -1,3 +1,4 @@
+import { copy } from '../data/content'
 import { useState, type FormEvent } from 'react'
 import { ArrowUpRight, Check } from 'lucide-react'
 import { Eyebrow } from './Eyebrow'
@@ -30,9 +31,9 @@ export function Newsletter() {
   return (
     <section className="newsletter-section" id="newsletter" aria-labelledby="newsletter-title">
       <div>
-        <Eyebrow>STAY IN THE KNOW</Eyebrow>
-        <h2 id="newsletter-title">GOOD THINGS<br /><em>ARE IN MOTION.</em></h2>
-        <p>Launch news, early access to new formulas and the research we're reading.</p>
+        <Eyebrow>{copy('newsletter.eyebrow')}</Eyebrow>
+        <h2 id="newsletter-title">{copy('newsletter.titleTop')}<br /><em>{copy('newsletter.titleAccent')}</em></h2>
+        <p>{copy('newsletter.body')}</p>
       </div>
       <form className="newsletter-form" onSubmit={subscribe} noValidate>
         <label htmlFor="newsletter-email">YOUR EMAIL ADDRESS</label>

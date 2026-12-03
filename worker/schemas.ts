@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { CONTENT_FIELDS, HIDEABLE, IMAGE_PATTERN, LINK_PATTERN, SECTION_IDS, type SectionId } from '../shared/content'
 import { INDIAN_STATES, PIN_PATTERN, normalisePhone } from '../shared/india'
 
 const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Use lowercase letters, numbers and hyphens.').max(60)
@@ -105,3 +106,19 @@ export const coupon = z
 
 export const stock = z.object({ stock: z.number().int().min(0).max(1_000_000) })
 export const fulfilment = z.object({ status: z.enum(['unfulfilled', 'packed', 'shipped', 'delivered', 'cancelled']) })
+
+const contentText = Object.fromEntries(
+  CONTENT_FIELDS.map((field) => {
+    let value = z.string().trim().min(1).max(field.max, `${field.label} is too long.`)
+    if (field.kind === 'link') value = value.regex(LINK_PATTERN, `${field.label} must start with # or https://`)
+    if (field.kind === 'image') value = value.regex(IMAGE_PATTERN, `${field.label} must be an https address.`)
+    return [field.key, value.optional()]
+  }),
+)
+
+/** Unknown keys are rejected, so nothing but the listed fields can reach the page. */
+export const siteContent = z.object({
+  text: z.strictObject(contentText),
+  order: z.array(z.enum(SECTION_IDS)).length(SECTION_IDS.length).refine((list) => new Set(list).size === list.length, 'Each section appears once.'),
+  hidden: z.array(z.enum(HIDEABLE as [SectionId, ...SectionId[]])).max(HIDEABLE.length),
+})

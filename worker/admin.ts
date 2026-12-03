@@ -112,6 +112,12 @@ export async function adminRoutes(request: Request, env: Env, path: string): Pro
     }
   }
 
+  if (resource === 'content') {
+    requireAdmin(admin)
+    if (method === 'GET') return ok(await rpc(env, 'admin_get_content'))
+    if (method === 'POST') return ok(await rpc(env, 'admin_save_content', { p: schema.siteContent.parse(await readJson(request)) }))
+  }
+
   if (resource === 'coupons') {
     requireAdmin(admin)
     if (method === 'GET') return ok(await rpc(env, 'admin_coupons'))

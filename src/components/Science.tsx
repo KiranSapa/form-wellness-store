@@ -1,3 +1,4 @@
+import { copy } from '../data/content'
 import { ArrowUpRight, Info } from 'lucide-react'
 import { evidenceKey, ingredients, references } from '../data/science'
 import { useInView } from '../hooks/useInView'
@@ -13,13 +14,10 @@ export function Science() {
     <section className="science-section section-pad" id="science" aria-labelledby="science-title">
       <div className="section-heading">
         <div>
-          <Eyebrow>PERFORMANCE SCIENCE</Eyebrow>
-          <h2 id="science-title">WHAT’S INSIDE,<br /><em>EXPLAINED.</em></h2>
+          <Eyebrow>{copy('science.eyebrow')}</Eyebrow>
+          <h2 id="science-title">{copy('science.titleTop')}<br /><em>{copy('science.titleAccent')}</em></h2>
         </div>
-        <p>
-          Three ingredients, explained plainly: what they are, what they do in the body, and how strong the
-          research really is.
-        </p>
+        <p>{copy('science.body')}</p>
       </div>
 
       <ol ref={mapRef} className={`science-map ${mapInView ? 'is-visible' : ''}`} aria-label="Ingredients at a glance">

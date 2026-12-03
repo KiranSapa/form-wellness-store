@@ -1,3 +1,4 @@
+import { copy } from '../data/content'
 import { ArrowUpRight, Plus } from 'lucide-react'
 import { flavourImage, flavourSrcSet, formatPrice, variantFor, PRICE_NOTE } from '../data/catalog'
 import { productHref } from '../hooks/useHashRoute'
@@ -43,12 +44,12 @@ export function FeaturedProduct({ product, flavourId, onFlavourChange, onAdd }: 
         </div>
       </div>
       <div className="featured-copy">
-        <Eyebrow>THE PERFORMANCE COLLECTION</Eyebrow>
+        <Eyebrow>{copy('featured.eyebrow')}</Eyebrow>
         <div className="product-number">{product.code}</div>
-        <h2 id="performance-title">ONE SACHET.<br /><em>EVERY TRAINING DAY.</em></h2>
+        <h2 id="performance-title">{copy('featured.titleTop')}<br /><em>{copy('featured.titleAccent')}</em></h2>
         <p className="featured-intro">
-          Introducing {product.name} {product.descriptor} — a daily-use product concept bringing electrolytes,
-          creatine and taurine together in one convenient sachet.
+          {copy('featured.body') ||
+            `Introducing ${product.name} ${product.descriptor} — a daily-use product concept bringing electrolytes, creatine and taurine together in one convenient sachet.`}
         </p>
         <ul className="ingredient-tags" aria-label="Key ingredients">
           {product.ingredients.map((ingredient) => <li key={ingredient}>{ingredient}</li>)}
