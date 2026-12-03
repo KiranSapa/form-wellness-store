@@ -80,7 +80,7 @@ export function CartDrawer({ open, onClose, cart }: CartDrawerProps) {
           <div className="empty-bag">
             <ShoppingBag size={30} />
             <h3>YOUR BAG IS EMPTY.</h3>
-            <p>Explore the FORM collection and find your next everyday ritual.</p>
+            <p>Start with FORM /01, or try 10 sachets first.</p>
             <a className="button button-dark" href="#collection" onClick={onClose}>
               CONTINUE EXPLORING <ArrowUpRight size={15} />
             </a>

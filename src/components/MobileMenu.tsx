@@ -1,7 +1,6 @@
 import { ArrowUpRight, Heart, Search, ShoppingBag, X } from 'lucide-react'
-import { categories, categoryLabel, navLinks } from '../data/catalog'
+import { categories, categoryLabel, categoryShopHref, navLinks } from '../data/catalog'
 import { useOverlay } from '../hooks/useOverlay'
-import type { CategoryId } from '../types'
 import { Wordmark } from './Wordmark'
 
 type MobileMenuProps = {
@@ -12,7 +11,6 @@ type MobileMenuProps = {
   onOpenSearch: () => void
   onOpenWishlist: () => void
   wishlistCount: number
-  onShopCategory: (id: CategoryId | 'all') => void
 }
 
 export function MobileMenu({
@@ -23,7 +21,6 @@ export function MobileMenu({
   onOpenSearch,
   onOpenWishlist,
   wishlistCount,
-  onShopCategory,
 }: MobileMenuProps) {
   const panelRef = useOverlay<HTMLElement>(open, onClose)
   if (!open) return null
@@ -55,10 +52,7 @@ export function MobileMenu({
         {navLinks.map((link) => (
           <a
             key={link.href}
-            onClick={() => {
-              if (link.href === '#collection') onShopCategory('all')
-              onClose()
-            }}
+            onClick={onClose}
             href={link.href}
           >
             {link.label === 'Shop' ? 'Shop all products' : link.label} <ArrowUpRight size={18} />
@@ -69,11 +63,8 @@ export function MobileMenu({
           {categories.map((category) => (
             <a
               key={category.id}
-              onClick={() => {
-                onShopCategory(category.id)
-                onClose()
-              }}
-              href="#collection"
+              onClick={onClose}
+              href={categoryShopHref(category.id)}
             >
               <span>{category.number}</span>{categoryLabel(category)}
             </a>

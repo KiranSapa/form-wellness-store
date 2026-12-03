@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
 import { useMotionValueEvent, useScroll } from 'motion/react'
 import { ArrowDownRight, ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play, Plus } from 'lucide-react'
+import { keyAmounts } from '../data/productContent'
 import { useParallax } from '../hooks/useParallax'
 import type { Flavour, FlavourId } from '../types'
 import { Eyebrow } from './Eyebrow'
@@ -28,6 +29,8 @@ export function Hero({ flavours, onPickFlavour, onShopFlavour }: HeroProps) {
   const [paused, setPaused] = useState(false)
   const [{ index, prev, dir }, setSlide] = useState<SlideState>({ index: 0, prev: -1, dir: 1 })
   const [holding, setHolding] = useState(false)
+  /** Autoplay runs one lap (back to the first slide) and stops; any manual navigation also ends it. */
+  const [autoDone, setAutoDone] = useState(false)
   const [reduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const frameRef = useParallax<HTMLDivElement>(!paused && index === 0)
   const slideRefs = useRef<(HTMLDivElement | null)[]>([])
@@ -70,12 +73,21 @@ export function Hero({ flavours, onPickFlavour, onShopFlavour }: HeroProps) {
     [total],
   )
 
-  // Autoplay: stops when paused, hovered/focused, or when reduced motion is preferred.
+  // Autoplay: one lap only. Holds while paused, hovered/focused, or when reduced motion is preferred.
   useEffect(() => {
-    if (paused || holding || reduced) return
-    const timer = window.setTimeout(() => go(index + 1), AUTOPLAY_MS)
+    if (autoDone || paused || holding || reduced) return
+    const timer = window.setTimeout(() => {
+      go(index + 1)
+      if (index === total - 1) setAutoDone(true)
+    }, AUTOPLAY_MS)
     return () => window.clearTimeout(timer)
-  }, [index, paused, holding, reduced, go])
+  }, [index, autoDone, paused, holding, reduced, go, total])
+
+  /** Navigation chosen by the visitor: go there and stop autoplay for good. */
+  const goManual = (next: number) => {
+    setAutoDone(true)
+    go(next)
+  }
 
   // Off-screen slides are inert, so their links and hotspots can't be tabbed to.
   useEffect(() => {
@@ -93,22 +105,22 @@ export function Hero({ flavours, onPickFlavour, onShopFlavour }: HeroProps) {
     if (swipeStart.current === null) return
     const delta = event.clientX - swipeStart.current
     swipeStart.current = null
-    if (Math.abs(delta) > 45) go(index + (delta < 0 ? 1 : -1))
+    if (Math.abs(delta) > 45) goManual(index + (delta < 0 ? 1 : -1))
   }
 
   return (
     <section className="hero" aria-labelledby="hero-title">
       <div className="hero-copy">
-        <Eyebrow>WELLNESS, WITH INTENTION</Eyebrow>
+        <Eyebrow>CREATINE + HYDRATION, IN ONE SACHET</Eyebrow>
         <h1 id="hero-title">STAY IN<br /><em>FORM.</em></h1>
         <div className="hero-side">
           <p className="hero-description">
-            Introducing FORM /01 — creatine, hydration, taurine and magnesium in one considered daily ritual.
-            Thoughtfully made for the way you live, move and perform.
+            FORM /01 puts creatine, electrolytes, taurine and magnesium in one single-serve sachet. Three flavours,
+            30 servings a pouch, and every ingredient explained.
           </p>
           <div className="hero-ctas">
             <a className="button button-dark" href="#performance">DISCOVER FORM /01 <ArrowUpRight size={16} /></a>
-            <a className="text-link" href="#philosophy">OUR PHILOSOPHY <ArrowDownRight size={15} /></a>
+            <a className="text-link" href="#science">WHAT'S INSIDE <ArrowDownRight size={15} /></a>
           </div>
         </div>
       </div>
@@ -126,8 +138,8 @@ export function Hero({ flavours, onPickFlavour, onShopFlavour }: HeroProps) {
           if (!event.currentTarget.contains(event.relatedTarget as Node)) setHolding(false)
         }}
         onKeyDown={(event) => {
-          if (event.key === 'ArrowRight') go(index + 1)
-          if (event.key === 'ArrowLeft') go(index - 1)
+          if (event.key === 'ArrowRight') goManual(index + 1)
+          if (event.key === 'ArrowLeft') goManual(index - 1)
         }}
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
@@ -207,6 +219,14 @@ export function Hero({ flavours, onPickFlavour, onShopFlavour }: HeroProps) {
                 <span className="micro-label">FLAVOUR {String(i + 1).padStart(2, '0')} / {String(flavours.length).padStart(2, '0')}</span>
                 <h2>{flavour.name}</h2>
                 <p>{FLAVOUR_NOTES[flavour.id]} FORM /01 Creatine + Hydration, 30 single-serve sachets.</p>
+                <dl className="flavour-amounts" aria-label="Per serving">
+                  {keyAmounts.map((item) => (
+                    <div key={item.name}>
+                      <dt>{item.label ? <abbr title={item.label}>{item.name}</abbr> : item.name}</dt>
+                      <dd>{item.amount}</dd>
+                    </div>
+                  ))}
+                </dl>
                 <button type="button" className="button button-dark" onClick={() => onShopFlavour(flavour.id)}>
                   SHOP {flavour.name.toUpperCase()} <ArrowUpRight size={15} />
                 </button>
@@ -238,7 +258,7 @@ export function Hero({ flavours, onPickFlavour, onShopFlavour }: HeroProps) {
           {paused ? 'PLAY' : 'PAUSE'}
         </button>
         <div className="carousel-controls">
-          <button type="button" className="carousel-arrow" onClick={() => go(index - 1)} aria-label="Previous slide">
+          <button type="button" className="carousel-arrow" onClick={() => goManual(index - 1)} aria-label="Previous slide">
             <ChevronLeft size={18} />
           </button>
           <div className="carousel-dots" role="group" aria-label="Choose slide">
@@ -249,13 +269,13 @@ export function Hero({ flavours, onPickFlavour, onShopFlavour }: HeroProps) {
                 className={`carousel-dot ${i === index ? 'active' : ''}`}
                 aria-label={i === 0 ? 'Slide 1: all flavours' : `Slide ${i + 1}: ${flavours[i - 1].name}`}
                 aria-current={i === index ? 'true' : undefined}
-                onClick={() => go(i)}
+                onClick={() => goManual(i)}
               >
-                {i === index && !paused && !holding && !reduced && <i key={index} style={{ animationDuration: `${AUTOPLAY_MS}ms` }} />}
+                {i === index && !autoDone && !paused && !holding && !reduced && <i key={index} style={{ animationDuration: `${AUTOPLAY_MS}ms` }} />}
               </button>
             ))}
           </div>
-          <button type="button" className="carousel-arrow" onClick={() => go(index + 1)} aria-label="Next slide">
+          <button type="button" className="carousel-arrow" onClick={() => goManual(index + 1)} aria-label="Next slide">
             <ChevronRight size={18} />
           </button>
         </div>

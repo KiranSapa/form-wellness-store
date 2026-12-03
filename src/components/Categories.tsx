@@ -7,10 +7,10 @@ export function Categories() {
     <section className="categories-section section-pad" id="categories" aria-labelledby="categories-title">
       <div className="section-heading">
         <div>
-          <Eyebrow>FIND YOUR EVERYDAY</Eyebrow>
+          <Eyebrow>THE COLLECTIONS</Eyebrow>
           <h2 id="categories-title">WELLNESS IS<br /><em>PERSONAL.</em></h2>
         </div>
-        <p>Three collections, one considered standard. Performance leads; Men's and Women's Wellness are in development.</p>
+        <p>Three collections, one standard: every ingredient explained. Performance is first; Men's and Women's Wellness are in development.</p>
       </div>
       <div className="category-grid">
         {categories.map((category) => (

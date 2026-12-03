@@ -2,17 +2,35 @@ import { FREE_SHIPPING_THRESHOLD, SHIPPING_RATES } from './catalog'
 
 /**
  * Product page content for FORM /01.
- * FORMULATION PLACEHOLDERS: amounts are deliberately not given. Replace "TBC" values only with the
- * verified specification from the manufacturer, and have claims reviewed before launch.
+ * Per-serving amounts below were supplied by FORM. Anything still marked "TBC" stays a placeholder
+ * until the manufacturer's specification confirms it; have claims reviewed before launch.
  */
-export const formulation = [
-  { name: 'Creatine monohydrate', role: 'Supports the body’s rapid energy recycling', amount: 'TBC' },
-  { name: 'Sodium', role: 'Electrolyte lost in sweat', amount: 'TBC' },
-  { name: 'Potassium', role: 'Electrolyte for fluid balance', amount: 'TBC' },
-  { name: 'Magnesium', role: 'Electrolyte mineral', amount: 'TBC' },
-  { name: 'Taurine', role: 'Amino sulfonic acid involved in cellular balance', amount: 'TBC' },
+type FormulationRow = {
+  name: string
+  role: string
+  amount: string
+  /** Shown in the hero's per-serving row when set (short name, optional full name for the tooltip). */
+  key?: { name: string; label?: string }
+}
+
+/** Amounts are per serving (one sachet). The single source for the product page table and the hero. */
+export const formulation: FormulationRow[] = [
+  { name: 'Creatine monohydrate', role: 'Supports the body’s rapid energy recycling', amount: '3 g', key: { name: 'Creatine' } },
+  { name: 'Taurine', role: 'Amino sulfonic acid involved in cellular balance', amount: '500 mg', key: { name: 'Taurine' } },
+  { name: 'Magnesium', role: 'Electrolyte mineral', amount: '100 mg', key: { name: 'Magnesium' } },
+  {
+    name: 'Sodium + potassium',
+    role: 'Electrolytes lost in sweat; fluid balance (combined amount)',
+    amount: '450 mg',
+    key: { name: 'Na⁺ + K⁺', label: 'Sodium and potassium' },
+  },
   { name: 'Natural flavouring & sweetener', role: 'Flavour (per variant)', amount: 'TBC' },
 ]
+
+/** Headline amounts for the hero carousel, taken from the table above. */
+export const keyAmounts = formulation.flatMap((row) =>
+  row.key ? [{ name: row.key.name, label: row.key.label, amount: row.amount }] : [],
+)
 
 export const nutritionRows = [
   'Energy (kcal)',
@@ -62,7 +80,7 @@ export const faqs = [
   {
     question: 'How much creatine is in each sachet?',
     answer:
-      'We will publish exact amounts for every ingredient once the formulation is verified. We won’t print a number on this page until it is confirmed.',
+      'Each sachet contains 3 g of creatine, along with 500 mg of taurine, 100 mg of magnesium and 450 mg of sodium and potassium combined. The full nutrition panel will be published once it has been lab-verified.',
   },
   {
     question: 'Who is FORM /01 for?',

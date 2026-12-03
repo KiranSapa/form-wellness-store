@@ -16,9 +16,11 @@ type ProductCardProps = {
   onNotify: (product: Product) => void
   saved: boolean
   onToggleWishlist: () => void
+  /** false: the card links to the product page instead of adding straight to the bag. */
+  quickAdd?: boolean
 }
 
-export function ProductCard({ product, onAdd, onNotify, saved, onToggleWishlist }: ProductCardProps) {
+export function ProductCard({ product, onAdd, onNotify, saved, onToggleWishlist, quickAdd: allowQuickAdd = true }: ProductCardProps) {
   const [flavourId, setFlavourId] = useState<FlavourId | undefined>(product.flavours[0]?.id)
   const [added, setAdded] = useState(false)
   const flavour = product.flavours.find((item) => item.id === flavourId)
@@ -62,7 +64,12 @@ export function ProductCard({ product, onAdd, onNotify, saved, onToggleWishlist 
           <p className="product-card-summary">{product.summary}</p>
         )}
         <div className="product-card-actions">
-          {available ? (
+          {available && !allowQuickAdd ? (
+            <a className="button button-dark quick-add" href={href}>
+              VIEW PRODUCT <ArrowUpRight size={15} />
+              <span className="sr-only">{fullName}</span>
+            </a>
+          ) : available ? (
             <button className={`button button-dark quick-add ${added ? 'is-added' : ''}`} onClick={quickAdd}>
               {added ? <>ADDED <Check size={15} /></> : <>QUICK ADD <Plus size={15} /></>}
               <span className="sr-only">{flavour ? `${product.name}, ${flavour.name}, ${variant.label}` : product.name}</span>
@@ -73,10 +80,12 @@ export function ProductCard({ product, onAdd, onNotify, saved, onToggleWishlist 
               <span className="sr-only">about {fullName}</span>
             </button>
           )}
-          <a className="text-link" href={href}>
-            DETAILS <ArrowUpRight size={13} />
-            <span className="sr-only">for {fullName}</span>
-          </a>
+          {allowQuickAdd && (
+            <a className="text-link" href={href}>
+              DETAILS <ArrowUpRight size={13} />
+              <span className="sr-only">for {fullName}</span>
+            </a>
+          )}
         </div>
       </div>
     </article>

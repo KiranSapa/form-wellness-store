@@ -32,7 +32,7 @@ export function Newsletter() {
       <div>
         <Eyebrow>STAY IN THE KNOW</Eyebrow>
         <h2 id="newsletter-title">GOOD THINGS<br /><em>ARE IN MOTION.</em></h2>
-        <p>Product updates, ideas and a little more intention in your inbox.</p>
+        <p>Launch news, early access to new formulas and the research we're reading.</p>
       </div>
       <form className="newsletter-form" onSubmit={subscribe} noValidate>
         <label htmlFor="newsletter-email">YOUR EMAIL ADDRESS</label>

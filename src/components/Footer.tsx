@@ -24,7 +24,6 @@ export function Footer() {
         </nav>
         <nav className="footer-col" aria-label="The brand">
           <span>THE BRAND</span>
-          <a href="#philosophy">Our Approach</a>
           <span className="footer-soon">Our Science {soon}</span>
           <a href="mailto:hello@form.example">Contact</a>
         </nav>
@@ -37,7 +36,7 @@ export function Footer() {
       </div>
       <div className="footer-bottom">
         <span>© 2026 FORM. ALL RIGHTS RESERVED.</span>
-        <span>DESIGNED WITH INTENTION <Leaf size={13} /></span>
+        <span>DESIGNED IN INDIA <Leaf size={13} /></span>
         <span>INDIA</span>
       </div>
     </footer>

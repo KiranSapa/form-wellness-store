@@ -44,7 +44,7 @@ export function FeaturedProduct({ product, flavourId, onFlavourChange, onAdd }: 
       <div className="featured-copy">
         <Eyebrow>THE PERFORMANCE COLLECTION</Eyebrow>
         <div className="product-number">{product.code}</div>
-        <h2 id="performance-title">MEET YOUR<br /><em>NEW RITUAL.</em></h2>
+        <h2 id="performance-title">ONE SACHET.<br /><em>EVERY TRAINING DAY.</em></h2>
         <p className="featured-intro">
           Introducing {product.name} {product.descriptor} — a daily-use product concept bringing electrolytes,
           creatine and taurine together in one convenient sachet.
