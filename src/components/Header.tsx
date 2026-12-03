@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, ChevronDown, Heart, Menu, Search, ShoppingBag } from 'lucide-react'
+import { ArrowUpRight, ChevronDown, Heart, Menu, Search, ShoppingBag, User, UserCheck } from 'lucide-react'
 import { categories, categoryLabel, categoryShopHref } from '../data/catalog'
 import { Wordmark } from './Wordmark'
 
@@ -12,6 +12,8 @@ type HeaderProps = {
   onOpenWishlist: () => void
   wishlistCount: number
   page: string
+  showAccount: boolean
+  signedIn: boolean
 }
 
 export function Header({
@@ -23,6 +25,8 @@ export function Header({
   onOpenWishlist,
   wishlistCount,
   page,
+  showAccount,
+  signedIn,
 }: HeaderProps) {
   const [shopOpen, setShopOpen] = useState(false)
   const shopRef = useRef<HTMLDivElement>(null)
@@ -97,6 +101,11 @@ export function Header({
           <Heart size={18} />
           {wishlistCount > 0 && <i key={wishlistCount} className="bump">{wishlistCount}</i>}
         </button>
+        {showAccount && (
+          <a className="icon-button header-icon account-link-icon" href="#/account" aria-label={signedIn ? 'Your account, signed in' : 'Sign in'} aria-current={page === 'account' ? 'page' : undefined}>
+            {signedIn ? <UserCheck size={18} aria-hidden="true" /> : <User size={18} aria-hidden="true" />}
+          </a>
+        )}
         <button className="bag-button" onClick={onOpenCart} aria-label={`Open shopping bag, ${cartCount} items`}>
           <ShoppingBag size={18} />
           <span>BAG</span>

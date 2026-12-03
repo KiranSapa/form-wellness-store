@@ -1,4 +1,4 @@
-import { ArrowUpRight, Heart, Search, ShoppingBag, X } from 'lucide-react'
+import { ArrowUpRight, Heart, Search, ShoppingBag, User, X } from 'lucide-react'
 import { categories, categoryLabel, categoryShopHref, navLinks } from '../data/catalog'
 import { useOverlay } from '../hooks/useOverlay'
 import { Wordmark } from './Wordmark'
@@ -11,6 +11,8 @@ type MobileMenuProps = {
   onOpenSearch: () => void
   onOpenWishlist: () => void
   wishlistCount: number
+  showAccount: boolean
+  signedIn: boolean
 }
 
 export function MobileMenu({
@@ -21,6 +23,8 @@ export function MobileMenu({
   onOpenSearch,
   onOpenWishlist,
   wishlistCount,
+  showAccount,
+  signedIn,
 }: MobileMenuProps) {
   const panelRef = useOverlay<HTMLElement>(open, onClose)
   if (!open) return null
@@ -70,6 +74,11 @@ export function MobileMenu({
             </a>
           ))}
         </div>
+        {showAccount && (
+          <a className="text-link mobile-menu-wishlist" href="#/account" onClick={onClose}>
+            <User size={14} aria-hidden="true" /> {signedIn ? 'YOUR ACCOUNT' : 'SIGN IN'}
+          </a>
+        )}
         <button
           type="button"
           className="text-link mobile-menu-wishlist"

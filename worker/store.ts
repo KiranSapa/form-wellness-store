@@ -2,6 +2,7 @@ import { isConfigured, paymentMode, type Env } from './env'
 import { HttpError, json, readJson } from './http'
 import { createRazorpayOrder, fetchRazorpayPayment, validCheckoutSignature, validWebhookSignature } from './payments'
 import * as schema from './schemas'
+import { CUSTOMER, readSession } from './session'
 import { rpc } from './supabase'
 
 export type Order = {
@@ -79,7 +80,13 @@ export async function storeRoutes(request: Request, env: Env, path: string): Pro
   if (path === '/api/orders') {
     if (paymentMode(env) === 'disabled') throw new HttpError(503, 'Online payment is not available yet. Nothing was ordered.')
     const input = schema.order.parse(await readJson(request))
+    // Guest checkout stays open; a valid shopper session also files the order under that account.
+    const session = await readSession(request, env, CUSTOMER)
     let order = await rpc<Order>(env, 'create_order', { p: input })
+    if (session.user) {
+      // The order already exists, so a failure here must not hide it from the shopper.
+      await rpc(env, 'link_order_user', { p_order: order.id, p_uid: session.user.id }).catch((error) => console.error('order not linked', order.id, error))
+    }
     if (paymentMode(env) === 'razorpay') {
       try {
         const gateway = await createRazorpayOrder(env, order.total, order.number)
@@ -90,7 +97,7 @@ export async function storeRoutes(request: Request, env: Env, path: string): Pro
         throw error
       }
     }
-    return json({ order: publicOrder(order), token: order.accessToken, payment: paymentSession(env, order) }, 201)
+    return json({ order: publicOrder(order), token: order.accessToken, payment: paymentSession(env, order) }, 201, session.headers)
   }
 
   if (path === '/api/orders/lookup') {

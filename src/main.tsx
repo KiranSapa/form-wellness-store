@@ -1,8 +1,11 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App'
+import { captureEmailLink } from './lib/account'
 import { loadStore } from './lib/store'
 import './styles.css'
+
+captureEmailLink()
 
 loadStore().finally(() => {
   ReactDOM.createRoot(document.getElementById('root')!).render(

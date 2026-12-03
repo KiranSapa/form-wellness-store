@@ -1,4 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
+import { Account } from './components/Account'
 import { Announcement } from './components/Announcement'
 import { CartDrawer } from './components/CartDrawer'
 import { Categories } from './components/Categories'
@@ -24,6 +25,7 @@ import { useActiveSection } from './hooks/useActiveSection'
 import { useCart } from './hooks/useCart'
 import { navigate, productHref, useHashRoute } from './hooks/useHashRoute'
 import { useToast } from './hooks/useToast'
+import { useAccount } from './lib/account'
 import { useWishlist } from './hooks/useWishlist'
 import type { FlavourId, Product } from './types'
 
@@ -42,6 +44,7 @@ function App() {
   const [flavourId, setFlavourId] = useState<FlavourId>(performanceProduct.flavours[0].id)
   const [query, setQuery] = useState('')
   const cart = useCart()
+  const account = useAccount()
   const wishlist = useWishlist()
   const toast = useToast()
   const route = useHashRoute()
@@ -126,7 +129,9 @@ function App() {
       />
     )
   } else if (route.page === 'checkout') {
-    page = <Checkout cart={cart} onToast={toast.show} />
+    page = <Checkout cart={cart} account={account} onToast={toast.show} />
+  } else if (route.page === 'account') {
+    page = <Account account={account} />
   } else if (route.page === 'order') {
     page = <OrderStatus key={route.id} id={route.id} token={route.token} cart={cart} />
   } else if (route.page === 'tools') {
@@ -173,6 +178,8 @@ function App() {
         wishlistCount={wishlist.count}
         activeSection={route.page === 'home' ? activeSection : ''}
         page={pageKey}
+        showAccount={account.available}
+        signedIn={Boolean(account.user)}
         onOpenMenu={() => setMenuOpen(true)}
         onOpenCart={() => setCartOpen(true)}
         onOpenSearch={() => setSearchOpen(true)}
@@ -180,6 +187,8 @@ function App() {
       />
       <MobileMenu
         open={menuOpen}
+        showAccount={account.available}
+        signedIn={Boolean(account.user)}
         cartCount={cart.count}
         wishlistCount={wishlist.count}
         onClose={() => setMenuOpen(false)}

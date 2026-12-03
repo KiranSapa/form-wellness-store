@@ -41,6 +41,19 @@ export const verifyPayment = orderAccess.extend({
 })
 
 export const login = z.object({ email: z.string().email().max(120), password: z.string().min(1).max(200) })
+const email = z.string().trim().toLowerCase().email('Enter a valid email address.').max(120)
+const password = z.string().min(8, 'Use at least 8 characters.').max(72, 'Use 72 characters or fewer.')
+export const signup = z.object({ name: text(80, 2), email, password })
+export const recover = z.object({ email })
+export const linkSession = z.object({ accessToken: text(4000, 1), refreshToken: text(500, 1) })
+const mobile = z.string().max(20).transform((value, ctx) => {
+  const phone = normalisePhone(value)
+  if (!phone) ctx.addIssue({ code: 'custom', message: 'Enter a 10-digit Indian mobile number.' })
+  return `+91${phone ?? ''}`
+})
+export const sendOtp = z.object({ phone: mobile })
+export const verifyOtp = z.object({ phone: mobile, code: z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit code.') })
+export const newPassword = z.object({ accessToken: text(4000, 1), password })
 
 export const product = z
   .object({

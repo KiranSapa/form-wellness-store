@@ -5,6 +5,7 @@ import type { CartApi } from '../hooks/useCart'
 import { navigate, orderHref, productHref } from '../hooks/useHashRoute'
 import { ApiError, api } from '../lib/api'
 import { rememberOrder, type OrderResponse, type Quote } from '../lib/orders'
+import type { AccountApi } from '../lib/account'
 import { store } from '../lib/store'
 import { EMAIL_PATTERN, INDIAN_STATES, PIN_PATTERN, normalisePhone } from '../../shared/india'
 import { QuantityStepper } from './QuantityStepper'
@@ -31,7 +32,7 @@ function validate(details: Details) {
 
 const STEPS = ['Details', 'Delivery', 'Payment'] as const
 
-export function Checkout({ cart, onToast }: { cart: CartApi; onToast: (message: string) => void }) {
+export function Checkout({ cart, account, onToast }: { cart: CartApi; account: AccountApi; onToast: (message: string) => void }) {
   const [step, setStep] = useState(0)
   const [details, setDetails] = useState<Details>(EMPTY)
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({})
@@ -40,6 +41,12 @@ export function Checkout({ cart, onToast }: { cart: CartApi; onToast: (message: 
   const [placing, setPlacing] = useState(false)
   const [order, setOrder] = useState<{ id: string; total: number; email: string } | null>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
+
+  // Fill contact fields for signed-in shoppers without overwriting anything already typed.
+  useEffect(() => {
+    const user = account.user
+    if (user) setDetails((current) => ({ ...current, name: current.name || user.name, email: current.email || user.email, phone: current.phone || user.phone.replace(/^\+91/, '') }))
+  }, [account.user])
 
   useEffect(() => {
     document.title = 'Checkout — FORM'
@@ -205,6 +212,11 @@ export function Checkout({ cart, onToast }: { cart: CartApi; onToast: (message: 
           {step === 0 && (
             <form onSubmit={submitDetails} noValidate>
               <h1 ref={headingRef} tabIndex={-1} className="checkout-title">CONTACT &amp; <em>ADDRESS.</em></h1>
+              {account.available && account.user !== undefined && (
+                <p className="checkout-account">
+                  {account.user ? <>Signed in as {account.user.email || account.user.phone}. This order will appear in <a href="#/account">your account</a>.</> : <><a href="#/account">Sign in</a> to keep your order history, or continue as a guest.</>}
+                </p>
+              )}
               <div className="field-grid">
                 {field('name', 'Full name', { autoComplete: 'name' })}
                 {field('email', 'Email', { type: 'email', autoComplete: 'email', inputMode: 'email' })}

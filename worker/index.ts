@@ -1,11 +1,12 @@
 import { ZodError } from 'zod'
+import { accountRoutes } from './account'
 import { adminRoutes } from './admin'
 import { isConfigured, type Env } from './env'
 import { HttpError, json } from './http'
 import { storeRoutes } from './store'
 import { rpc } from './supabase'
 
-const LIMITED = ['/api/admin/login', '/api/orders', '/api/quote']
+const LIMITED = ['/api/admin/login', '/api/account/login', '/api/account/signup', '/api/account/recover', '/api/account/otp', '/api/account/otp/verify', '/api/orders', '/api/quote']
 
 async function handleApi(request: Request, env: Env, path: string) {
   const mutating = request.method !== 'GET' && request.method !== 'HEAD'
@@ -19,6 +20,7 @@ async function handleApi(request: Request, env: Env, path: string) {
     const { success } = await env.LIMITER.limit({ key: `${path}:${ip}` })
     if (!success) throw new HttpError(429, 'Too many attempts. Wait a minute and try again.')
   }
+  if (path.startsWith('/api/account/')) return accountRoutes(request, env, path)
   if (path.startsWith('/api/admin/')) return adminRoutes(request, env, path)
   const response = await storeRoutes(request, env, path)
   if (response) return response

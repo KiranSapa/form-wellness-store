@@ -105,7 +105,7 @@ Next.js and Tailwind were not adopted: the site already worked on Vite and Cloud
 ### Setup
 
 1. Create a Supabase project. In the SQL editor run `supabase/migrations/001_commerce.sql`, then `supabase/seed.sql`. Seeded stock (100 per variant) is a placeholder.
-2. In Supabase Authentication, turn off public sign-ups and add your admin user. Then run:
+2. In Supabase Authentication, add your admin user. Then run:
 
    ```sql
    insert into admin_users (auth_id, role)
@@ -115,6 +115,21 @@ Next.js and Tailwind were not adopted: the site already worked on Vite and Cloud
 3. Local: copy `.dev.vars.example` to `.dev.vars`, fill it in, then run `npm run build && npm run dev:api` in one terminal and `npm run dev` in another.
 4. Production: `npx wrangler secret put SUPABASE_URL` and `npx wrangler secret put SUPABASE_SECRET_KEY`.
 5. The dashboard is at `/#/admin`.
+
+### Customer accounts
+
+Shoppers can sign up, sign in, reset a password and see their order history at `/#/account`. Guest checkout stays available.
+
+1. Run `supabase/migrations/002_customer_accounts.sql`.
+2. In Supabase Authentication, allow new sign-ups (admin access still requires an `admin_users` row) and keep email confirmation on.
+3. Under URL configuration, set the Site URL and add every address you use to the redirect list, such as `https://your-domain/` and `http://localhost:8787/`.
+4. Configure custom SMTP before launch: Supabase's built-in email sender is heavily rate limited.
+
+**Google sign-in:** create an OAuth web client in Google Cloud with the redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`, then enable the Google provider in Supabase with its client ID and secret. Add `<your-address>/api/account/google/callback` to Supabase's redirect list for every address you use.
+
+**Phone OTP:** enable the Phone provider in Supabase and connect an SMS provider. Sending to Indian numbers needs DLT registration. Enable CAPTCHA or spend limits with the SMS provider, since OTP endpoints attract abuse.
+
+Each button appears only once its provider is enabled.
 
 ### Payments
 
@@ -129,4 +144,4 @@ Razorpay webhook URL: `https://<your-domain>/api/payments/webhook`, events `paym
 
 ### Before taking real orders
 
-Confirm prices, the GST rate (`store_settings.gst_rate`, 18% by default) and stock. Not yet built: order emails, tax invoices, refunds from the dashboard, customer accounts and server-side carts (tables exist), and cash on delivery. Shipping rates and the low-stock threshold are edited in the `store_settings` table.
+Confirm prices, the GST rate (`store_settings.gst_rate`, 18% by default) and stock. Not yet built: order emails, tax invoices, refunds from the dashboard, saved addresses and server-side carts (tables exist), and cash on delivery. Shipping rates and the low-stock threshold are edited in the `store_settings` table.

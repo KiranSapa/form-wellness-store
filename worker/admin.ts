@@ -1,25 +1,11 @@
 import { isConfigured, type Env } from './env'
-import { HttpError, getCookie, json, readJson } from './http'
+import { HttpError, json, readJson } from './http'
 import * as schema from './schemas'
-import { authToken, authUser, rpc, uploadImage, type Session } from './supabase'
+import { ADMIN, clearCookies, readSession, sessionCookies } from './session'
+import { authToken, rpc, uploadImage } from './supabase'
 
 type Role = 'admin' | 'staff'
 type Admin = { id: string; email: string; role: Role }
-
-const ACCESS = 'form_admin'
-const REFRESH = 'form_admin_refresh'
-
-function cookies(request: Request, access: string, refresh: string, accessAge: number, refreshAge: number) {
-  const secure = new URL(request.url).protocol === 'https:' ? '; Secure' : ''
-  const base = `; Path=/api/admin; HttpOnly; SameSite=Strict${secure}`
-  const headers = new Headers()
-  headers.append('set-cookie', `${ACCESS}=${access}; Max-Age=${accessAge}${base}`)
-  headers.append('set-cookie', `${REFRESH}=${refresh}; Max-Age=${refreshAge}${base}`)
-  return headers
-}
-
-const sessionCookies = (request: Request, session: Session) =>
-  cookies(request, session.access_token, session.refresh_token, session.expires_in, 60 * 60 * 12)
 
 async function roleFor(env: Env, userId: string) {
   return rpc<Role | null>(env, 'admin_role', { p_uid: userId })
@@ -27,17 +13,7 @@ async function roleFor(env: Env, userId: string) {
 
 /** Every admin request is authenticated with Supabase and authorised against admin_users. */
 async function authenticate(request: Request, env: Env): Promise<{ admin: Admin; headers: Headers }> {
-  let headers = new Headers()
-  const access = getCookie(request, ACCESS)
-  let user = access ? await authUser(env, access) : null
-  if (!user) {
-    const refresh = getCookie(request, REFRESH)
-    const session = refresh ? await authToken(env, 'refresh_token', { refresh_token: refresh }) : null
-    if (session) {
-      user = session.user
-      headers = sessionCookies(request, session)
-    }
-  }
+  const { user, headers } = await readSession(request, env, ADMIN)
   if (!user) throw new HttpError(401, 'Sign in to continue.')
   const role = await roleFor(env, user.id)
   if (!role) throw new HttpError(403, 'This account does not have admin access.')
@@ -75,9 +51,9 @@ export async function adminRoutes(request: Request, env: Env, path: string): Pro
     const role = session && (await roleFor(env, session.user.id))
     // One message for both cases, so this cannot be used to discover accounts.
     if (!session || !role) throw new HttpError(401, 'Email or password is incorrect, or the account is not an admin.')
-    return json({ email: session.user.email, role }, 200, sessionCookies(request, session))
+    return json({ email: session.user.email, role }, 200, sessionCookies(request, ADMIN, session))
   }
-  if (resource === 'logout' && method === 'POST') return json({ ok: true }, 200, cookies(request, '', '', 0, 0))
+  if (resource === 'logout' && method === 'POST') return json({ ok: true }, 200, clearCookies(request, ADMIN))
 
   const { admin, headers } = await authenticate(request, env)
   const ok = (data: unknown, status = 200) => json(data, status, headers)

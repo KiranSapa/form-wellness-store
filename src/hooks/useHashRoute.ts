@@ -4,6 +4,7 @@ export type Route =
   | { page: 'home'; anchor: string }
   | { page: 'product'; slug: string }
   | { page: 'checkout' }
+  | { page: 'account' }
   | { page: 'order'; id: string; token: string }
   | { page: 'admin'; section: string; id: string }
   | { page: 'tools'; anchor: string }
@@ -12,6 +13,7 @@ function parse(hash: string): Route {
   const product = hash.match(/^#\/products\/([\w-]+)/)
   if (product) return { page: 'product', slug: product[1] }
   if (hash.startsWith('#/checkout')) return { page: 'checkout' }
+  if (hash.startsWith('#/account')) return { page: 'account' }
   const order = hash.match(/^#\/order\/([\w-]+)\/([\w-]+)/)
   if (order) return { page: 'order', id: order[1], token: order[2] }
   const admin = hash.match(/^#\/admin(?:\/([\w-]+))?(?:\/([\w-]+))?/)
@@ -41,6 +43,7 @@ export function useHashRoute() {
 export const productHref = (slug: string) => `#/products/${slug}`
 export const CHECKOUT_HREF = '#/checkout'
 export const TOOLS_HREF = '#/tools'
+export const ACCOUNT_HREF = '#/account'
 export const orderHref = (id: string, token: string) => `#/order/${id}/${token}`
 
 export function navigate(hash: string) {
