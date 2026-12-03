@@ -2,7 +2,9 @@ export type Env = {
   ASSETS: { fetch: (request: Request) => Promise<Response> }
   LIMITER?: { limit: (options: { key: string }) => Promise<{ success: boolean }> }
   SUPABASE_URL?: string
-  /** Secret. Never expose to the browser. */
+  /** Secret (sb_secret_…). Never expose to the browser. */
+  SUPABASE_SECRET_KEY?: string
+  /** Legacy name and format of the same secret. */
   SUPABASE_SERVICE_ROLE_KEY?: string
   RAZORPAY_KEY_ID?: string
   RAZORPAY_KEY_SECRET?: string
@@ -15,7 +17,9 @@ export type Env = {
 
 export type PaymentMode = 'razorpay' | 'mock' | 'disabled'
 
-export const isConfigured = (env: Env) => Boolean(env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY)
+export const secretKey = (env: Env) => env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY
+
+export const isConfigured = (env: Env) => Boolean(env.SUPABASE_URL && secretKey(env))
 
 export function paymentMode(env: Env): PaymentMode {
   const id = env.RAZORPAY_KEY_ID

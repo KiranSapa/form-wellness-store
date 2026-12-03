@@ -96,7 +96,7 @@ React + Vite storefront, a Cloudflare Worker API (`worker/`), and Supabase for P
 
 Next.js and Tailwind were not adopted: the site already worked on Vite and Cloudflare with its own design system, so moving would have meant a rewrite without adding capability. The Worker supplies what a Next.js server would: server-side validation, secrets and protected routes.
 
-- The browser never talks to the database and holds no Supabase key. RLS is on with no policies; only the Worker's service-role key has access.
+- The browser never talks to the database and holds no Supabase key. RLS is on with no policies; only the Worker's secret key has access.
 - Prices, discounts, shipping, GST and stock are calculated in SQL (`supabase/migrations/001_commerce.sql`). Client prices are ignored.
 - Checkout reserves stock. Payment deducts it; failure or 30 minutes without payment releases it.
 - Admin routes (`/api/admin/*`) verify the session and the `admin_users` role on every request. Sessions are HttpOnly, SameSite=Strict cookies. `staff` can view orders and products, update fulfilment and stock; `admin` can also edit products and coupons and cancel orders.
@@ -113,7 +113,7 @@ Next.js and Tailwind were not adopted: the site already worked on Vite and Cloud
    ```
 
 3. Local: copy `.dev.vars.example` to `.dev.vars`, fill it in, then run `npm run build && npm run dev:api` in one terminal and `npm run dev` in another.
-4. Production: `npx wrangler secret put SUPABASE_URL` and `npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY`.
+4. Production: `npx wrangler secret put SUPABASE_URL` and `npx wrangler secret put SUPABASE_SECRET_KEY`.
 5. The dashboard is at `/#/admin`.
 
 ### Payments

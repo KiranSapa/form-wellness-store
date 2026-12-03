@@ -1,10 +1,11 @@
-import type { Env } from './env'
+import { secretKey, type Env } from './env'
 import { HttpError } from './http'
 
-const serviceHeaders = (env: Env) => ({
-  apikey: env.SUPABASE_SERVICE_ROLE_KEY!,
-  authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
-})
+/** New sb_secret_ keys are not JWTs and go in apikey only; legacy service_role keys also need a bearer token. */
+const serviceHeaders = (env: Env): Record<string, string> => {
+  const key = secretKey(env)!
+  return key.startsWith('sb_') ? { apikey: key } : { apikey: key, authorization: `Bearer ${key}` }
+}
 
 /** Calls a SQL function. Errors raised with a "FORM:" prefix are safe to show to people. */
 export async function rpc<T>(env: Env, name: string, args: Record<string, unknown> = {}): Promise<T> {
@@ -35,7 +36,7 @@ export type Session = { access_token: string; refresh_token: string; expires_in:
 export async function authToken(env: Env, grant: 'password' | 'refresh_token', body: Record<string, string>) {
   const response = await fetch(`${env.SUPABASE_URL}/auth/v1/token?grant_type=${grant}`, {
     method: 'POST',
-    headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY!, 'content-type': 'application/json' },
+    headers: { apikey: secretKey(env)!, 'content-type': 'application/json' },
     body: JSON.stringify(body),
   })
   return response.ok ? ((await response.json()) as Session) : null
@@ -43,7 +44,7 @@ export async function authToken(env: Env, grant: 'password' | 'refresh_token', b
 
 export async function authUser(env: Env, accessToken: string) {
   const response = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, {
-    headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY!, authorization: `Bearer ${accessToken}` },
+    headers: { apikey: secretKey(env)!, authorization: `Bearer ${accessToken}` },
   })
   return response.ok ? ((await response.json()) as { id: string; email?: string }) : null
 }
