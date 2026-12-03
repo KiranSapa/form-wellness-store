@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { Announcement } from './components/Announcement'
 import { CartDrawer } from './components/CartDrawer'
 import { Categories } from './components/Categories'
@@ -11,6 +11,7 @@ import { Hero } from './components/Hero'
 import { MobileMenu } from './components/MobileMenu'
 import { MobileStickyCta } from './components/MobileStickyCta'
 import { Newsletter } from './components/Newsletter'
+import { OrderStatus } from './components/OrderStatus'
 import type { AddToBag } from './components/ProductCard'
 import { ProductDetail } from './components/ProductDetail'
 import { Science } from './components/Science'
@@ -25,6 +26,9 @@ import { navigate, productHref, useHashRoute } from './hooks/useHashRoute'
 import { useToast } from './hooks/useToast'
 import { useWishlist } from './hooks/useWishlist'
 import type { FlavourId, Product } from './types'
+
+// The dashboard is a separate chunk that shoppers never download.
+const AdminApp = lazy(() => import('./admin/AdminApp'))
 
 const SECTIONS = ['performance', 'science', 'categories', 'collection', 'footer']
 const motionBehaviour = (): ScrollBehavior =>
@@ -100,6 +104,14 @@ function App() {
     window.setTimeout(() => document.getElementById('collection')?.scrollIntoView({ behavior: motionBehaviour() }), 60)
   }, [])
 
+  if (route.page === 'admin') {
+    return (
+      <Suspense fallback={<p role="status" style={{ padding: 32 }}>Loading dashboard…</p>}>
+        <AdminApp section={route.section} id={route.id} />
+      </Suspense>
+    )
+  }
+
   let page
   if (route.page === 'product') {
     page = (
@@ -115,6 +127,8 @@ function App() {
     )
   } else if (route.page === 'checkout') {
     page = <Checkout cart={cart} onToast={toast.show} />
+  } else if (route.page === 'order') {
+    page = <OrderStatus key={route.id} id={route.id} token={route.token} cart={cart} />
   } else if (route.page === 'tools') {
     page = <Tools />
   } else {
@@ -122,7 +136,7 @@ function App() {
       <main id="main">
         <span id="home" className="anchor-top" />
         <Hero
-          flavours={performanceProduct.flavours}
+          flavours={performanceProduct.flavours.filter((item) => item.pouch)}
           onPickFlavour={(id) => {
             setFlavourId(id)
             document.getElementById('performance')?.scrollIntoView({ behavior: motionBehaviour() })

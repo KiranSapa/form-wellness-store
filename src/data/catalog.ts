@@ -1,4 +1,4 @@
-import type { Category, CategoryId, Product } from '../types'
+import type { Category, CategoryId, Flavour, Product, Variant } from '../types'
 
 /**
  * Exactly three shopping categories. Performance is the flagship and is listed first.
@@ -61,8 +61,9 @@ export const categoryLabel = (category: Category) =>
  * Replace them with confirmed prices before launch.
  */
 export const PRICE_NOTE = 'Indicative launch price, inclusive of GST — to be confirmed'
-export const FREE_SHIPPING_THRESHOLD = 999
-export const SHIPPING_RATES = { standard: 79, express: 149 } as const
+// Replaced by server settings in live mode (see applyCatalog).
+export let FREE_SHIPPING_THRESHOLD = 999
+export const SHIPPING_RATES = { standard: 79, express: 149 }
 
 /** Flagship concept product. Formula and claims are intentionally unverified placeholders. */
 export const performanceProduct: Product = {
@@ -249,4 +250,117 @@ export function findProduct(id: string) {
 
 export function findFlavour(product: Product, flavourId: string) {
   return product.flavours.find((flavour) => flavour.id === flavourId)
+}
+
+/** A pack size priced and stocked for one flavour. available is null when stock is not tracked (demo mode). */
+export function variantFor(product: Product, flavourId: string, variantId: string) {
+  const variant = findVariant(product, variantId)
+  if (!variant) return undefined
+  if (!variant.skus) return { ...variant, available: null as number | null }
+  const sku = variant.skus[flavourId]
+  return sku ? { ...variant, price: sku.price, available: sku.available as number | null } : undefined
+}
+
+export function flavourImage(flavour: Flavour, width: 560 | 880) {
+  return flavour.image ?? `${flavour.pouch}-${width}.webp`
+}
+
+export function flavourSrcSet(flavour: Flavour) {
+  return flavour.image ? undefined : `${flavour.pouch}-560.webp 560w, ${flavour.pouch}-880.webp 880w`
+}
+
+export type ApiProduct = {
+  slug: string
+  name: string
+  descriptor: string
+  description: string
+  category: CategoryId
+  status: Product['status']
+  price: number | null
+  compareAtPrice: number | null
+  images: string[]
+  ingredients: string[]
+  details: { format?: string; body?: string }
+  flavours: { slug: string; name: string; colour: string; image: string | null }[]
+  variants: { flavour: string; packCode: string; price: number; available: number; metadata: { label?: string; servings?: number; note?: string } }[]
+}
+
+export type ApiCatalog = {
+  products: ApiProduct[]
+  settings: { standardShipping: number; expressShipping: number; freeShippingThreshold: number }
+}
+
+const builtIn = [...products]
+
+function fromApi(item: ApiProduct): Product {
+  const local = builtIn.find((product) => product.slug === item.slug)
+  const flavours: Flavour[] = item.flavours.map((flavour) => {
+    const art = performanceProduct.flavours.find((known) => known.id === flavour.slug)
+    // Built-in photography belongs to FORM /01; other products use their own uploads.
+    const ownArt = item.slug.startsWith('form-01') ? art : undefined
+    const image = flavour.image ?? (ownArt ? undefined : item.images[0] ?? '/favicon.svg')
+    return {
+      id: flavour.slug,
+      name: flavour.name,
+      colour: flavour.colour,
+      pouch: ownArt?.pouch ?? '',
+      thumb: image ?? ownArt!.thumb,
+      image,
+      hotspot: ownArt?.hotspot ?? { x: 50, y: 50 },
+    }
+  })
+  const packs = new Map<string, Variant>()
+  for (const sku of item.variants) {
+    const pack = packs.get(sku.packCode) ?? {
+      id: sku.packCode,
+      label: sku.metadata.label ?? sku.packCode,
+      servings: sku.metadata.servings ?? 1,
+      note: sku.metadata.note || undefined,
+      price: sku.price,
+      skus: {},
+    }
+    pack.price = Math.min(pack.price, sku.price)
+    pack.skus![sku.flavour] = { price: sku.price, available: sku.available }
+    packs.set(sku.packCode, pack)
+  }
+  return {
+    id: item.slug,
+    slug: item.slug,
+    name: item.name,
+    descriptor: item.descriptor,
+    code: local?.code ?? item.name.toUpperCase(),
+    category: item.category,
+    status: packs.size && flavours.length ? item.status : 'coming-soon',
+    summary: item.description,
+    format: item.details.format || 'FORMAT TO BE CONFIRMED',
+    body: item.details.body,
+    compareAtPrice: item.compareAtPrice,
+    ingredients: item.ingredients,
+    price: item.price,
+    variants: [...packs.values()].sort((a, b) => a.servings - b.servings),
+    keywords: local?.keywords,
+    priceLabel: 'PRICE TO BE CONFIRMED',
+    rating: { average: null, count: 0 },
+    flavours,
+  }
+}
+
+/** Replaces the built-in catalogue with the server's. Runs once, before the first render. */
+export function applyCatalog(data: ApiCatalog) {
+  SHIPPING_RATES.standard = data.settings.standardShipping
+  SHIPPING_RATES.express = data.settings.expressShipping
+  FREE_SHIPPING_THRESHOLD = data.settings.freeShippingThreshold
+  const next = data.products.map(fromApi)
+  const flagship = next.find((product) => product.slug === performanceProduct.slug && product.status === 'available')
+  if (flagship) {
+    Object.assign(performanceProduct, flagship)
+    next[next.indexOf(next.find((product) => product.slug === flagship.slug)!)] = performanceProduct
+  } else {
+    // Hidden in the admin: the home page keeps its artwork but nothing can be bought.
+    performanceProduct.variants = performanceProduct.variants.map((variant) => ({
+      ...variant,
+      skus: Object.fromEntries(performanceProduct.flavours.map((flavour) => [flavour.id, { price: variant.price, available: 0 }])),
+    }))
+  }
+  products.splice(0, products.length, ...next)
 }

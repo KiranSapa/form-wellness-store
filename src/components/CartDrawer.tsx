@@ -1,8 +1,9 @@
 import { ArrowUpRight, ShoppingBag, X } from 'lucide-react'
-import { FREE_SHIPPING_THRESHOLD, formatPrice } from '../data/catalog'
+import { FREE_SHIPPING_THRESHOLD, SHIPPING_RATES, formatPrice } from '../data/catalog'
 import type { CartApi } from '../hooks/useCart'
 import { CHECKOUT_HREF, productHref } from '../hooks/useHashRoute'
 import { useOverlay } from '../hooks/useOverlay'
+import { store } from '../lib/store'
 import { QuantityStepper } from './QuantityStepper'
 
 type CartDrawerProps = { open: boolean; onClose: () => void; cart: CartApi }
@@ -50,11 +51,13 @@ export function CartDrawer({ open, onClose, cart }: CartDrawerProps) {
                       <QuantityStepper
                         value={line.quantity}
                         min={0}
-                        max={cart.maxQuantity}
+                        max={Math.max(line.max, line.quantity)}
                         onChange={(quantity) => cart.setQuantity(key, quantity)}
                         label={`Quantity for ${label}`}
                       />
                       <small>{formatPrice(line.variant.price)} each</small>
+                      {line.priceChanged && <small className="line-notice">Price changed since you added this (was {formatPrice(line.unitPrice!)}).</small>}
+                      {line.quantity > line.max && <small className="line-notice is-error">{line.max ? `Only ${line.max} left — reduce the quantity.` : 'Sold out — remove to continue.'}</small>}
                     </div>
                     <div className="cart-line-end">
                       <b className="cart-line-total">{formatPrice(line.lineTotal)}</b>
@@ -69,7 +72,7 @@ export function CartDrawer({ open, onClose, cart }: CartDrawerProps) {
             <div className="cart-summary">
               <div><span>ITEMS</span><span>{cart.count}</span></div>
               <div><span>SUBTOTAL</span><span>{formatPrice(cart.subtotal)}</span></div>
-              <div><span>DELIVERY</span><span>{cart.freeShippingRemaining > 0 ? 'CALCULATED AT CHECKOUT' : 'FREE'}</span></div>
+              <div><span>SHIPPING ESTIMATE</span><span>{cart.freeShippingRemaining > 0 ? formatPrice(SHIPPING_RATES.standard) : 'FREE'}</span></div>
               <a className="button button-dark" href={CHECKOUT_HREF} onClick={onClose}>
                 CHECKOUT — {formatPrice(cart.subtotal)} <ArrowUpRight size={15} />
               </a>
@@ -87,7 +90,7 @@ export function CartDrawer({ open, onClose, cart }: CartDrawerProps) {
           </div>
         )}
         <div className="cart-disclaimer" id="cart-disclaimer">
-          DEMO STORE — PRICES ARE INDICATIVE AND NO PAYMENT IS TAKEN.
+          {store.mode === 'demo' ? 'DEMO STORE — PRICES ARE INDICATIVE AND NO PAYMENT IS TAKEN.' : 'PRICES INCLUDE GST. FINAL TOTAL IS CONFIRMED AT CHECKOUT.'}
         </div>
       </aside>
     </div>

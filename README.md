@@ -1,4 +1,4 @@
-# FORM — Phase 1 starter
+# FORM store
 
 A mobile-first React + TypeScript + Vite foundation for FORM, a premium Indian wellness brand. (Previously working name: KOVA.)
 
@@ -14,7 +14,7 @@ A mobile-first React + TypeScript + Vite foundation for FORM, a premium Indian w
 - Store interactions: header search overlay (live results, loading and empty states), collection search, category filter and sort, wishlist (saved in the browser), pack-size and flavour selection, quantity controls, toasts
 - Product detail page for FORM /01: gallery (pouch, sachet close-up, all flavours), 30-serving callout, INR price, pack size, quantity, add to bag, buy now, ingredients and nutrition panels (clearly marked formulation placeholders), benefits, usage placeholder, FAQ accordion, sample reviews (labelled as sample content), shipping info, related products and a sticky mobile add-to-bag bar
 - Bag drawer with line prices, subtotal and free-delivery progress; saved in the browser
-- Demo checkout (`#/checkout`): validated contact/address form, delivery choice, totals, demo order confirmation. No payment details are collected
+- Guest checkout (`#/checkout`) and order status pages; see Commerce backend below
 - Calculators (`#/tools`): hydration estimate and period/cycle estimate, both run locally and store nothing
 - Prices in `src/data/catalog.ts` are indicative placeholders (₹1,499 / ₹2,799 / ₹549) — replace with confirmed prices before launch
 - FORM /01 Creatine + Hydration flagship concept section, with per-flavour pouch photography
@@ -88,21 +88,45 @@ The production-ready static files are created in `dist/`.
 
 AI Studio's exact import and export options can change; if direct ZIP import is unavailable, use the source files as the implementation reference.
 
-## Phase 1 scope and honest limitations
+## Commerce backend
 
-This is a frontend-only foundation. It is not connected to Supabase, does not persist carts across devices, does not process orders, and does not accept payments. The cart and newsletter interactions are local demo behavior.
+### Architecture
 
-The packaging imagery in `public/images/` is a generated concept render, not a photograph of manufactured goods. Replace it with real product photography before launch, and do not reuse on-pack claims (such as "zero sugar") on the site until they are verified. The wordmark uses ™ rather than ® until the FORM mark is registered. Product price, formula, ingredient quantities, nutrition information, certifications and claims are intentionally not invented.
+React + Vite storefront, a Cloudflare Worker API (`worker/`), and Supabase for Postgres, admin sign-in and product images.
 
-## Planned next phases
+Next.js and Tailwind were not adopted: the site already worked on Vite and Cloudflare with its own design system, so moving would have meant a rewrite without adding capability. The Worker supplies what a Next.js server would: server-side validation, secrets and protected routes.
 
-- Phase 2: product catalogue, category browsing, product details and cart persistence
-- Phase 3: Supabase schema, authentication, customer data and Row Level Security
-- Phase 4: checkout and Razorpay test-mode architecture
-- Phase 5: client-side hydration and menstrual cycle calculators
-- Phase 6: protected admin dashboard
-- Phase 7: testing, compliance review and deployment
+- The browser never talks to the database and holds no Supabase key. RLS is on with no policies; only the Worker's service-role key has access.
+- Prices, discounts, shipping, GST and stock are calculated in SQL (`supabase/migrations/001_commerce.sql`). Client prices are ignored.
+- Checkout reserves stock. Payment deducts it; failure or 30 minutes without payment releases it.
+- Admin routes (`/api/admin/*`) verify the session and the `admin_users` role on every request. Sessions are HttpOnly, SameSite=Strict cookies. `staff` can view orders and products, update fulfilment and stock; `admin` can also edit products and coupons and cancel orders.
+- Without backend settings the site runs as before: built-in catalogue and a labelled demo checkout.
 
-## Environment variables
+### Setup
 
-No environment variables are required for Phase 1. `.env.example` contains commented Supabase placeholders for a later phase. Never put Supabase service-role keys or Razorpay secret keys in frontend environment variables.
+1. Create a Supabase project. In the SQL editor run `supabase/migrations/001_commerce.sql`, then `supabase/seed.sql`. Seeded stock (100 per variant) is a placeholder.
+2. In Supabase Authentication, turn off public sign-ups and add your admin user. Then run:
+
+   ```sql
+   insert into admin_users (auth_id, role)
+   select id, 'admin' from auth.users where email = 'you@example.com';
+   ```
+
+3. Local: copy `.dev.vars.example` to `.dev.vars`, fill it in, then run `npm run build && npm run dev:api` in one terminal and `npm run dev` in another.
+4. Production: `npx wrangler secret put SUPABASE_URL` and `npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY`.
+5. The dashboard is at `/#/admin`.
+
+### Payments
+
+| Setting | Behaviour |
+| --- | --- |
+| nothing set | Orders cannot be placed |
+| `PAYMENT_MODE=mock` | Simulator with success, failure and pending. Anyone can mark their order paid, so never use it on a real store |
+| `RAZORPAY_KEY_ID` (`rzp_test_…`), `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | Razorpay test mode: UPI, cards, netbanking |
+| live keys plus `PAYMENTS_LIVE=true` | Real payments |
+
+Razorpay webhook URL: `https://<your-domain>/api/payments/webhook`, events `payment.captured` and `order.paid`. Enable automatic payment capture.
+
+### Before taking real orders
+
+Confirm prices, the GST rate (`store_settings.gst_rate`, 18% by default) and stock. Not yet built: order emails, tax invoices, refunds from the dashboard, customer accounts and server-side carts (tables exist), and cash on delivery. Shipping rates and the low-stock threshold are edited in the `store_settings` table.

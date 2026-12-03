@@ -1,5 +1,5 @@
 import { ArrowUpRight, Plus } from 'lucide-react'
-import { formatPrice, PRICE_NOTE } from '../data/catalog'
+import { flavourImage, flavourSrcSet, formatPrice, variantFor, PRICE_NOTE } from '../data/catalog'
 import { productHref } from '../hooks/useHashRoute'
 import type { FlavourId, Product } from '../types'
 import { Eyebrow } from './Eyebrow'
@@ -15,7 +15,8 @@ type FeaturedProductProps = {
 
 export function FeaturedProduct({ product, flavourId, onFlavourChange, onAdd }: FeaturedProductProps) {
   const flavour = product.flavours.find((item) => item.id === flavourId) ?? product.flavours[0]
-  const variant = product.variants[0]
+  const variant = variantFor(product, flavour.id, product.variants[0].id) ?? { ...product.variants[0], available: 0 }
+  const soldOut = variant.available === 0
 
   return (
     <section className="featured-section" id="performance" aria-labelledby="performance-title">
@@ -25,8 +26,8 @@ export function FeaturedProduct({ product, flavourId, onFlavourChange, onAdd }: 
             <img
               key={item.id}
               className={`pouch-photo ${item.id === flavour.id ? 'is-active' : ''}`}
-              src={`${item.pouch}-880.webp`}
-              srcSet={`${item.pouch}-560.webp 560w, ${item.pouch}-880.webp 880w`}
+              src={flavourImage(item, 880)}
+              srcSet={flavourSrcSet(item)}
               sizes="(max-width: 900px) 100vw, 53vw"
               width={880}
               height={1100}
@@ -56,9 +57,10 @@ export function FeaturedProduct({ product, flavourId, onFlavourChange, onAdd }: 
         <div className="product-meta"><span>{product.format}</span><span>{formatPrice(variant.price)}</span></div>
         <button
           className="button button-dark add-button"
+          disabled={soldOut}
           onClick={() => onAdd({ productId: product.id, flavourId: flavour.id, variantId: variant.id })}
         >
-          ADD {flavour.name.toUpperCase()} TO BAG <Plus size={16} />
+          {soldOut ? `${flavour.name.toUpperCase()} IS SOLD OUT` : `ADD ${flavour.name.toUpperCase()} TO BAG`} <Plus size={16} />
         </button>
         <a className="text-link featured-details-link" href={productHref(product.slug)}>
           FULL PRODUCT DETAILS <ArrowUpRight size={13} />

@@ -4,12 +4,18 @@ export type Route =
   | { page: 'home'; anchor: string }
   | { page: 'product'; slug: string }
   | { page: 'checkout' }
+  | { page: 'order'; id: string; token: string }
+  | { page: 'admin'; section: string; id: string }
   | { page: 'tools'; anchor: string }
 
 function parse(hash: string): Route {
   const product = hash.match(/^#\/products\/([\w-]+)/)
   if (product) return { page: 'product', slug: product[1] }
   if (hash.startsWith('#/checkout')) return { page: 'checkout' }
+  const order = hash.match(/^#\/order\/([\w-]+)\/([\w-]+)/)
+  if (order) return { page: 'order', id: order[1], token: order[2] }
+  const admin = hash.match(/^#\/admin(?:\/([\w-]+))?(?:\/([\w-]+))?/)
+  if (admin) return { page: 'admin', section: admin[1] ?? 'overview', id: admin[2] ?? '' }
   const tools = hash.match(/^#\/tools(?:\/([\w-]+))?/)
   if (tools) return { page: 'tools', anchor: tools[1] ?? '' }
   return { page: 'home', anchor: hash.replace(/^#/, '') }
@@ -35,6 +41,7 @@ export function useHashRoute() {
 export const productHref = (slug: string) => `#/products/${slug}`
 export const CHECKOUT_HREF = '#/checkout'
 export const TOOLS_HREF = '#/tools'
+export const orderHref = (id: string, token: string) => `#/order/${id}/${token}`
 
 export function navigate(hash: string) {
   if (window.location.hash === hash) window.dispatchEvent(new HashChangeEvent('hashchange'))

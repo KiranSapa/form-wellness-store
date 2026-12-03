@@ -1,0 +1,10 @@
+# Copy to .dev.vars for local development. In production set these with `npx wrangler secret put NAME`.
+# These are server secrets: never prefix them with VITE_ and never commit .dev.vars.
+SUPABASE_URL=https://YOUR-PROJECT.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=
+# Payment simulator (no money moves). Ignored once Razorpay keys are set.
+PAYMENT_MODE=mock
+# Razorpay TEST keys. Live keys are refused unless PAYMENTS_LIVE=true.
+# RAZORPAY_KEY_ID=rzp_test_xxx
+# RAZORPAY_KEY_SECRET=
+# RAZORPAY_WEBHOOK_SECRET=

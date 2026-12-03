@@ -6,6 +6,9 @@ import {
   formatPrice,
   PRICE_NOTE,
   products,
+  flavourImage,
+  variantFor,
+  FREE_SHIPPING_THRESHOLD,
 } from '../data/catalog'
 import { benefits, faqs, formulation, nutritionRows, sampleReviews, shippingInfo, usageSteps } from '../data/productContent'
 import { CHECKOUT_HREF, navigate } from '../hooks/useHashRoute'
@@ -78,7 +81,11 @@ export function ProductDetail({ slug, initialFlavour, onAdd, onNotify, wishlist,
   }
 
   const flavour = product.flavours.find((item) => item.id === flavourId)
-  const variant = product.variants.find((item) => item.id === variantId)
+  const variant = flavour ? variantFor(product, flavour.id, variantId) : undefined
+  const soldOut = variant?.available === 0
+  const maxQuantity = Math.max(1, Math.min(MAX_QTY, variant?.available ?? MAX_QTY))
+  const packs = product.variants.map((item) => (flavour && variantFor(product, flavour.id, item.id)) || item)
+  const isFlagshipFormula = product.slug.startsWith('form-01')
   const available = product.status === 'available' && flavour && variant
   const related = [
     ...products.filter((item) => item.id !== product.id && item.category === product.category),
@@ -89,22 +96,24 @@ export function ProductDetail({ slug, initialFlavour, onAdd, onNotify, wishlist,
   const total = variant ? variant.price * quantity : null
 
   const add = (thenCheckout = false) => {
-    if (!available || !flavourId || status === 'adding') return
+    if (!available || soldOut || !flavourId || status === 'adding') return
     if (thenCheckout) {
-      onAdd({ productId: product.id, flavourId, variantId }, quantity)
+      onAdd({ productId: product.id, flavourId, variantId }, Math.min(quantity, maxQuantity))
       navigate(CHECKOUT_HREF)
       return
     }
     setStatus('adding')
     timer.current = window.setTimeout(() => {
-      onAdd({ productId: product.id, flavourId, variantId }, quantity)
+      onAdd({ productId: product.id, flavourId, variantId }, Math.min(quantity, maxQuantity))
       setStatus('added')
       timer.current = window.setTimeout(() => setStatus('idle'), 1600)
     }, 450)
   }
 
   const addLabel =
-    status === 'adding' ? (
+    soldOut ? (
+      'SOLD OUT'
+    ) : status === 'adding' ? (
       <>ADDING <Spinner label="Adding to bag" /></>
     ) : status === 'added' ? (
       <>ADDED TO BAG <Check size={16} /></>
@@ -146,7 +155,7 @@ export function ProductDetail({ slug, initialFlavour, onAdd, onNotify, wishlist,
           </div>
           {product.flavours.length > 0 && (
             <div className="product-thumbs" role="group" aria-label="Product images">
-              {(['pouch', 'sachet', 'scene'] as View[]).map((item) => (
+              {(isFlagshipFormula ? (['pouch', 'sachet', 'scene'] as View[]) : (['pouch'] as View[])).map((item) => (
                 <button
                   key={item}
                   type="button"
@@ -157,7 +166,7 @@ export function ProductDetail({ slug, initialFlavour, onAdd, onNotify, wishlist,
                   {item === 'scene' ? (
                     <img src="/images/hero-960.webp" alt="" loading="lazy" />
                   ) : (
-                    <img src={`${(flavour ?? product.flavours[0]).pouch}-560.webp`} alt="" loading="lazy" />
+                    <img src={flavourImage(flavour ?? product.flavours[0], 560)} alt="" loading="lazy" />
                   )}
                   <span>{item === 'pouch' ? 'Pouch' : item === 'sachet' ? 'Sachet' : 'All flavours'}</span>
                 </button>
@@ -181,6 +190,7 @@ export function ProductDetail({ slug, initialFlavour, onAdd, onNotify, wishlist,
               </div>
               <div className="product-info-price">
                 <b>{formatPrice(variant.price)}</b>
+                {product.compareAtPrice && product.compareAtPrice > variant.price ? <s className="compare-price">{formatPrice(product.compareAtPrice)}</s> : null}
                 <span>{formatPrice(Math.round(variant.price / variant.servings))} PER SERVING</span>
               </div>
               <small className="price-note">{PRICE_NOTE}</small>
@@ -200,18 +210,18 @@ export function ProductDetail({ slug, initialFlavour, onAdd, onNotify, wishlist,
               }}
             />
           )}
-          {product.variants.length > 1 && <VariantSelector variants={product.variants} value={variantId} onChange={setVariantId} />}
+          {product.variants.length > 1 && <VariantSelector variants={packs} value={variantId} onChange={setVariantId} />}
 
           <div className="product-buy-box" ref={buyRef}>
             {available ? (
               <>
                 <div className="product-buy">
-                  <QuantityStepper value={quantity} onChange={setQuantity} max={MAX_QTY} label="Quantity" size="large" />
-                  <button className={`button button-dark add-button ${status !== 'idle' ? 'is-busy' : ''}`} onClick={() => add()} aria-live="polite">
+                  <QuantityStepper value={Math.min(quantity, maxQuantity)} onChange={setQuantity} max={maxQuantity} label="Quantity" size="large" />
+                  <button className={`button button-dark add-button ${status !== 'idle' ? 'is-busy' : ''}`} onClick={() => add()} disabled={soldOut} aria-live="polite">
                     {addLabel}
                   </button>
                 </div>
-                <button className="button button-lime buy-now" onClick={() => add(true)}>
+                <button className="button button-lime buy-now" onClick={() => add(true)} disabled={soldOut}>
                   BUY NOW <ArrowUpRight size={16} />
                 </button>
               </>
@@ -224,7 +234,7 @@ export function ProductDetail({ slug, initialFlavour, onAdd, onNotify, wishlist,
           </div>
 
           <ul className="product-assurances">
-            <li><Truck size={16} aria-hidden="true" /> Free delivery over ₹999</li>
+            <li><Truck size={16} aria-hidden="true" /> Free delivery over {formatPrice(FREE_SHIPPING_THRESHOLD)}</li>
             <li><RotateCcw size={16} aria-hidden="true" /> 7-day returns on unopened packs</li>
             <li><Package size={16} aria-hidden="true" /> {product.format.toLowerCase()}</li>
           </ul>
@@ -235,7 +245,16 @@ export function ProductDetail({ slug, initialFlavour, onAdd, onNotify, wishlist,
         </div>
       </div>
 
-      {product.status === 'available' ? (
+      {product.body && <section className="pdp-section" aria-label="Product details"><h2 className="pdp-heading">PRODUCT <em>DETAILS.</em></h2><p className="product-body">{product.body}</p></section>}
+
+      {!isFlagshipFormula && product.ingredients.length > 0 && (
+        <section className="pdp-section" aria-label="Ingredients">
+          <h2 className="pdp-heading">WHAT’S <em>INSIDE.</em></h2>
+          <ul className="ingredient-tags">{product.ingredients.map((item) => <li key={item}>{item}</li>)}</ul>
+        </section>
+      )}
+
+      {product.status === 'available' && isFlagshipFormula ? (
         <>
           <section className="pdp-section pdp-benefits" aria-labelledby="benefits-title">
             <h2 id="benefits-title" className="pdp-heading">WHY <em>FORM /01.</em></h2>
@@ -295,7 +314,7 @@ export function ProductDetail({ slug, initialFlavour, onAdd, onNotify, wishlist,
             <div>
               <h2 className="pdp-heading">SHIPPING &amp; <em>RETURNS.</em></h2>
               <ul className="shipping-list">
-                {shippingInfo.map((line) => <li key={line}>{line}</li>)}
+                {shippingInfo().map((line) => <li key={line}>{line}</li>)}
               </ul>
             </div>
           </section>
@@ -352,8 +371,8 @@ export function ProductDetail({ slug, initialFlavour, onAdd, onNotify, wishlist,
             <b>{product.name} · {flavour.name}</b>
             <small>{variant.servings} servings · {formatPrice(total)}</small>
           </span>
-          <button className="button button-dark" onClick={() => add()} tabIndex={buyBoxVisible ? -1 : 0} disabled={status === 'adding'}>
-            {status === 'adding' ? <Spinner label="Adding to bag" /> : status === 'added' ? <>ADDED <Check size={15} /></> : <>ADD TO BAG <Plus size={15} /></>}
+          <button className="button button-dark" onClick={() => add()} tabIndex={buyBoxVisible ? -1 : 0} disabled={soldOut || status === 'adding'}>
+            {soldOut ? 'SOLD OUT' : status === 'adding' ? <Spinner label="Adding to bag" /> : status === 'added' ? <>ADDED <Check size={15} /></> : <>ADD TO BAG <Plus size={15} /></>}
           </button>
         </div>
       )}

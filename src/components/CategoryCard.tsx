@@ -23,7 +23,7 @@ function Concepts({ category }: { category: Category }) {
 
 /** Performance — Athlete: the flagship card, largest on the page and carrying the hero product. */
 function FeaturedCard({ category, total }: CategoryCardProps) {
-  const pouch = performanceProduct.flavours[1].pouch
+  const pouch = '/images/pouch-watermelon'
   return (
     <article className={`category-card ${category.id} is-featured`} id={`category-${category.id}`}>
       <div className="featured-card-copy">

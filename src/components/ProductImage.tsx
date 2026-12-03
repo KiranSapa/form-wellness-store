@@ -1,3 +1,4 @@
+import { flavourImage, flavourSrcSet } from '../data/catalog'
 import type { Flavour, Product } from '../types'
 
 type ProductImageProps = {
@@ -16,8 +17,8 @@ export function ProductImage({ product, flavour, sizes, eager = false }: Product
           <img
             key={item.id}
             className={item.id === (flavour ?? product.flavours[0]).id ? 'is-active' : ''}
-            src={`${item.pouch}-560.webp`}
-            srcSet={`${item.pouch}-560.webp 560w, ${item.pouch}-880.webp 880w`}
+            src={flavourImage(item, 560)}
+            srcSet={flavourSrcSet(item)}
             sizes={sizes}
             width={560}
             height={700}

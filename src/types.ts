@@ -21,7 +21,8 @@ export type Category = {
   featured?: boolean
 }
 
-export type FlavourId = 'citrus-lime' | 'watermelon' | 'wild-berry'
+/** Flavour slug, e.g. "citrus-lime" */
+export type FlavourId = string
 
 export type Flavour = {
   id: FlavourId
@@ -31,6 +32,8 @@ export type Flavour = {
   /** Art-directed 4:5 pouch crop, base path without width suffix */
   pouch: string
   thumb: string
+  /** Uploaded photo URL; used instead of the art-directed pouch crops when set */
+  image?: string
   /** Hotspot position on the hero photograph, in % of the image */
   hotspot: { x: number; y: number }
 }
@@ -44,6 +47,8 @@ export type Variant = {
   /** Price in INR (indicative until confirmed) */
   price: number
   note?: string
+  /** Server price and stock per flavour slug. Absent in demo mode. */
+  skus?: Record<string, { price: number; available: number }>
 }
 
 export type Product = {
@@ -57,6 +62,9 @@ export type Product = {
   status: ProductStatus
   summary: string
   format: string
+  /** Long product details written in the admin dashboard */
+  body?: string
+  compareAtPrice?: number | null
   ingredients: string[]
   /** Lowest price in INR ("from" price). null = not yet confirmed (shown as "Price TBC"). */
   price: number | null
@@ -91,4 +99,6 @@ export type CartLine = {
   flavourId: FlavourId
   variantId: string
   quantity: number
+  /** Price when the item was added, used to tell the shopper if it changed */
+  unitPrice?: number
 }

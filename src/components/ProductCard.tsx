@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ArrowUpRight, Bell, Check, Plus } from 'lucide-react'
-import { categoryLabelById, formatPrice } from '../data/catalog'
+import { categoryLabelById, formatPrice, variantFor } from '../data/catalog'
 import { productHref } from '../hooks/useHashRoute'
 import type { FlavourId, Product } from '../types'
 import { FlavourSelector } from './FlavourSelector'
@@ -24,13 +24,14 @@ export function ProductCard({ product, onAdd, onNotify, saved, onToggleWishlist,
   const [flavourId, setFlavourId] = useState<FlavourId | undefined>(product.flavours[0]?.id)
   const [added, setAdded] = useState(false)
   const flavour = product.flavours.find((item) => item.id === flavourId)
-  const variant = product.variants[0]
+  const variant = flavour ? variantFor(product, flavour.id, product.variants[0]?.id ?? '') : undefined
+  const soldOut = variant?.available === 0
   const available = product.status === 'available' && flavour && variant
   const href = productHref(product.slug)
   const fullName = `${product.name} ${product.descriptor}`
 
   const quickAdd = () => {
-    if (!available || !flavourId) return
+    if (!available || soldOut || !flavourId) return
     onAdd({ productId: product.id, flavourId, variantId: variant.id })
     setAdded(true)
     window.setTimeout(() => setAdded(false), 1600)
@@ -56,6 +57,7 @@ export function ProductCard({ product, onAdd, onNotify, saved, onToggleWishlist,
         <Rating average={product.rating.average} count={product.rating.count} />
         <div className="product-card-price">
           <b>{product.variants.length > 1 ? `From ${formatPrice(product.price)}` : formatPrice(product.price)}</b>
+          {product.compareAtPrice && product.price && product.compareAtPrice > product.price ? <s className="compare-price">{formatPrice(product.compareAtPrice)}</s> : null}
           <span>{available ? `${variant.servings} servings` : 'in development'}</span>
         </div>
         {product.flavours.length > 0 && flavourId ? (
@@ -70,9 +72,9 @@ export function ProductCard({ product, onAdd, onNotify, saved, onToggleWishlist,
               <span className="sr-only">{fullName}</span>
             </a>
           ) : available ? (
-            <button className={`button button-dark quick-add ${added ? 'is-added' : ''}`} onClick={quickAdd}>
-              {added ? <>ADDED <Check size={15} /></> : <>QUICK ADD <Plus size={15} /></>}
-              <span className="sr-only">{flavour ? `${product.name}, ${flavour.name}, ${variant.label}` : product.name}</span>
+            <button className={`button button-dark quick-add ${added ? 'is-added' : ''}`} onClick={quickAdd} disabled={soldOut}>
+              {soldOut ? 'SOLD OUT' : added ? <>ADDED <Check size={15} /></> : <>QUICK ADD <Plus size={15} /></>}
+              <span className="sr-only">{flavour && variant ? `${product.name}, ${flavour.name}, ${variant.label}` : product.name}</span>
             </button>
           ) : (
             <button className="button quick-add notify" onClick={() => onNotify(product)}>

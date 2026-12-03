@@ -1,3 +1,4 @@
+import { flavourImage, flavourSrcSet } from '../data/catalog'
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
 import { useMotionValueEvent, useScroll } from 'motion/react'
 import { ArrowDownRight, ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play, Plus } from 'lucide-react'
@@ -233,8 +234,8 @@ export function Hero({ flavours, onPickFlavour, onShopFlavour }: HeroProps) {
               </div>
               <div className="flavour-slide-media">
                 <img
-                  src={`${flavour.pouch}-880.webp`}
-                  srcSet={`${flavour.pouch}-560.webp 560w, ${flavour.pouch}-880.webp 880w`}
+                  src={flavourImage(flavour, 880)}
+                  srcSet={flavourSrcSet(flavour)}
                   sizes="(max-width: 680px) 100vw, 50vw"
                   width={880}
                   height={1100}

@@ -3,37 +3,43 @@ import { ArrowUpRight } from 'lucide-react'
 import { FREE_SHIPPING_THRESHOLD, formatPrice, performanceProduct, products } from '../data/catalog'
 import { productHref } from '../hooks/useHashRoute'
 
-const sampler = products.find((product) => product.id === 'form-01-sachets')
-const bigPack = performanceProduct.variants.find((variant) => variant.id === '60')
-
 type Offer = { text: string; short: string; href: string }
 
 /**
  * Offers use the indicative prices in the catalogue, so they stay in step with the shop.
  * `short` is shown on phones, where the full line would be cut off.
  */
-const offers = [
-  {
-    text: `FREE DELIVERY ON ORDERS OVER ${formatPrice(FREE_SHIPPING_THRESHOLD)}`,
-    short: `FREE DELIVERY OVER ${formatPrice(FREE_SHIPPING_THRESHOLD)}`,
-    href: '#collection',
-  },
-  bigPack && {
-    text: `SAVE ₹199 ON THE ${bigPack.servings}-SERVING PACK`,
-    short: `SAVE ₹199 ON ${bigPack.servings} SERVINGS`,
-    href: productHref(performanceProduct.slug),
-  },
-  sampler && {
-    text: `TRY FORM /01 — 10 SACHETS FOR ${formatPrice(sampler.price)}`,
-    short: `10 SACHETS FOR ${formatPrice(sampler.price)}`,
-    href: productHref(sampler.slug),
-  },
-  { text: 'EVERY INGREDIENT EXPLAINED — SEE WHAT’S INSIDE', short: 'SEE WHAT’S INSIDE', href: '#science' },
-].filter((offer): offer is Offer => Boolean(offer))
+const buildOffers = () => {
+  const sampler = products.find((product) => product.id === 'form-01-sachets')
+  const packs = performanceProduct.variants
+  const bigPack = packs.find((variant) => variant.id === '60')
+  const smallPack = packs.find((variant) => variant.id === '30')
+  const saving = bigPack && smallPack ? smallPack.price * 2 - bigPack.price : 0
+  return [
+    {
+      text: `FREE DELIVERY ON ORDERS OVER ${formatPrice(FREE_SHIPPING_THRESHOLD)}`,
+      short: `FREE DELIVERY OVER ${formatPrice(FREE_SHIPPING_THRESHOLD)}`,
+      href: '#collection',
+    },
+    bigPack && saving > 0 && {
+      text: `SAVE ${formatPrice(saving)} ON THE ${bigPack.servings}-SERVING PACK`,
+      short: `SAVE ${formatPrice(saving)} ON ${bigPack.servings} SERVINGS`,
+      href: productHref(performanceProduct.slug),
+    },
+    sampler && sampler.price !== null && {
+      text: `TRY FORM /01 — 10 SACHETS FOR ${formatPrice(sampler.price)}`,
+      short: `10 SACHETS FOR ${formatPrice(sampler.price)}`,
+      href: productHref(sampler.slug),
+    },
+    { text: 'EVERY INGREDIENT EXPLAINED — SEE WHAT’S INSIDE', short: 'SEE WHAT’S INSIDE', href: '#science' },
+  ].filter((offer): offer is Offer => Boolean(offer))
+}
 
 const ROTATE_MS = 3800
 
 export function Announcement() {
+  // Built at render time so server prices are used once the catalogue has loaded.
+  const [offers] = useState(buildOffers)
   const [index, setIndex] = useState(0)
   const [hovered, setHovered] = useState(false)
   const [reduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -42,7 +48,7 @@ export function Announcement() {
     if (hovered || reduced) return
     const timer = window.setInterval(() => setIndex((current) => (current + 1) % offers.length), ROTATE_MS)
     return () => window.clearInterval(timer)
-  }, [hovered, reduced])
+  }, [hovered, reduced, offers.length])
 
   const offer = offers[index]
 

@@ -1031,3 +1031,22 @@ button:focus-visible,a:focus-visible,input:focus-visible { outline:2px solid #82
  .flavour-amounts dt { font-size:11px; letter-spacing:.02em; }
  .flavour-amounts dd { font-size:17px; }
 }
+
+/* Live checkout and order status */
+.field textarea { border:1px solid #c6c7bc; background:#fffef8; padding:12px 14px; font:inherit; font-size:16px; color:var(--ink); border-radius:0; width:100%; resize:vertical; }
+.field textarea:focus { outline:2px solid var(--ink); outline-offset:-1px; }
+.field-grid .field-instructions { grid-column:1/-1; }
+.coupon-form { display:grid; grid-template-columns:1fr auto; gap:8px; align-items:end; }
+.coupon-form p { grid-column:1/-1; margin:0; font-size:14px; }
+.coupon-ok { color:#4d6410; }
+.form-alert { margin:0; font-size:15px; line-height:1.6; color:#8f2f25; background:#fbe9e6; border:1px solid #d9948b; padding:12px 14px; text-align:left; }
+.line-notice { display:block; font-size:12px; color:#6a5a12; }
+.line-notice.is-error { color:#8f2f25; }
+.compare-price { color:#6f7268; font-size:.85em; margin-left:8px; }
+.product-body { white-space:pre-line; max-width:68ch; line-height:1.7; }
+.button:disabled { opacity:.5; cursor:not-allowed; transform:none; }
+.order-lines { list-style:none; margin:0; padding:0; width:100%; text-align:left; }
+.order-lines li { display:flex; justify-content:space-between; gap:16px; padding:11px 0; border-bottom:1px solid var(--line); font-size:15px; }
+.order-lines .total { font-size:17px; border-bottom:0; }
+.simulator { border:1px dashed #c9a93a; background:#fff3c4; padding:16px; display:flex; flex-wrap:wrap; gap:12px; justify-content:center; align-items:center; }
+.simulator .text-link { background:none; border-width:0 0 1px; cursor:pointer; min-height:44px; }

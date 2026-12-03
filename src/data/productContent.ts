@@ -123,7 +123,8 @@ export const sampleReviews = [
   },
 ]
 
-export const shippingInfo = [
+/** A function so server shipping settings are read after the catalogue loads. */
+export const shippingInfo = () => [
   `Free standard delivery on orders over ₹${FREE_SHIPPING_THRESHOLD.toLocaleString('en-IN')}; otherwise ₹${SHIPPING_RATES.standard}.`,
   `Express delivery: ₹${SHIPPING_RATES.express}.`,
   'Standard delivery in 3–7 working days across India; express in 1–3 working days in metro cities.',
