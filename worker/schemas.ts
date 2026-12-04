@@ -52,7 +52,7 @@ const mobile = z.string().max(20).transform((value, ctx) => {
   if (!phone) ctx.addIssue({ code: 'custom', message: 'Enter a 10-digit Indian mobile number.' })
   return `+91${phone ?? ''}`
 })
-export const sendOtp = z.object({ phone: mobile })
+export const sendOtp = z.object({ phone: mobile, channel: z.enum(['sms', 'whatsapp']).default('sms') })
 export const verifyOtp = z.object({ phone: mobile, code: z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit code.') })
 export const newPassword = z.object({ accessToken: text(4000, 1), password })
 

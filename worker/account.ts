@@ -1,4 +1,4 @@
-import { isConfigured, type Env } from './env'
+import { isConfigured, otpChannels, type Env } from './env'
 import { finishGoogle, startGoogle } from './google'
 import { HttpError, getCookie, json, readJson } from './http'
 import * as schema from './schemas'
@@ -19,7 +19,11 @@ export async function accountRoutes(request: Request, env: Env, path: string): P
   const action = path.replace('/api/account/', '')
   const method = request.method
 
-  if (method === 'GET' && action === 'providers') return json(await authProviders(env))
+  if (method === 'GET' && action === 'providers') {
+    const { google, phone } = await authProviders(env)
+    const channels = phone ? otpChannels(env) : []
+    return json({ google, sms: channels.includes('sms'), whatsapp: channels.includes('whatsapp') })
+  }
   if (method === 'GET' && action === 'google') return startGoogle(request, env)
   if (method === 'GET' && action === 'google/callback') return finishGoogle(request, env)
 
@@ -41,10 +45,11 @@ export async function accountRoutes(request: Request, env: Env, path: string): P
   }
 
   if (action === 'otp') {
-    const { phone } = schema.sendOtp.parse(await readJson(request))
+    const { phone, channel } = schema.sendOtp.parse(await readJson(request))
+    if (!otpChannels(env).includes(channel)) throw new HttpError(400, 'That sign-in method is not available.')
     // Also limit per number, so rotating addresses cannot be used to flood one phone with texts.
     if (env.LIMITER && !(await env.LIMITER.limit({ key: `otp:${phone}` })).success) throw new HttpError(429, 'Too many codes requested. Wait a minute.')
-    await authSendOtp(env, phone)
+    await authSendOtp(env, phone, channel)
     return json({ ok: true })
   }
 

@@ -9,6 +9,8 @@ export type Env = {
   RAZORPAY_KEY_ID?: string
   RAZORPAY_KEY_SECRET?: string
   RAZORPAY_WEBHOOK_SECRET?: string
+  /** Which code channels to offer when Supabase phone sign-in is on: "sms" (default), "whatsapp" or "sms,whatsapp". */
+  OTP_CHANNELS?: string
   /** "mock" enables the built-in payment simulator when no Razorpay keys are set. */
   PAYMENT_MODE?: string
   /** Live Razorpay keys are refused unless this is exactly "true". */
@@ -29,4 +31,11 @@ export function paymentMode(env: Env): PaymentMode {
     return 'razorpay'
   }
   return env.PAYMENT_MODE === 'mock' ? 'mock' : 'disabled'
+}
+
+export type OtpChannel = 'sms' | 'whatsapp'
+
+export function otpChannels(env: Env): OtpChannel[] {
+  const wanted = (env.OTP_CHANNELS || 'sms').toLowerCase().split(',').map((item) => item.trim())
+  return (['sms', 'whatsapp'] as const).filter((channel) => wanted.includes(channel))
 }

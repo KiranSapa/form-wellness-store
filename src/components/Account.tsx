@@ -10,7 +10,8 @@ import { Spinner } from './Spinner'
 
 type View = 'signin' | 'signup' | 'forgot' | 'phone'
 type Errors = Partial<Record<'name' | 'email' | 'password' | 'phone' | 'code', string>>
-type Providers = { google: boolean; phone: boolean }
+type Providers = { google: boolean; sms: boolean; whatsapp: boolean }
+type Channel = 'sms' | 'whatsapp'
 
 const TITLES: Record<View | 'reset', [string, string]> = {
   signin: ['WELCOME', 'BACK.'],
@@ -45,7 +46,8 @@ function AuthForm({ account }: { account: AccountApi }) {
   const [codeSent, setCodeSent] = useState(false)
   /** Seconds until another code may be requested */
   const [wait, setWait] = useState(0)
-  const [providers, setProviders] = useState<Providers>({ google: false, phone: false })
+  const [providers, setProviders] = useState<Providers>({ google: false, sms: false, whatsapp: false })
+  const [channel, setChannel] = useState<Channel>('sms')
   const headingRef = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
@@ -64,11 +66,11 @@ function AuthForm({ account }: { account: AccountApi }) {
   }, [codeSent])
 
   const sendCode = async () => {
-    await api('/account/otp', { body: { phone } })
+    await api('/account/otp', { body: { phone, channel } })
     setCodeSent(true)
     setCode('')
     setWait(60)
-    setNotice(`We sent a 6-digit code to +91 ${normalisePhone(phone)}.`)
+    setNotice(`We sent a 6-digit code ${channel === 'whatsapp' ? 'on WhatsApp' : 'by text'} to +91 ${normalisePhone(phone)}.`)
   }
 
   const resend = () => {
@@ -136,7 +138,12 @@ function AuthForm({ account }: { account: AccountApi }) {
     }
   }
 
-  const [title, accent] = TITLES[mode]
+  const usePhone = (next: Channel) => {
+    setChannel(next)
+    change('phone')
+  }
+
+  const [title, accent] = mode === 'phone' && channel === 'whatsapp' ? ['SIGN IN WITH', 'WHATSAPP.'] : TITLES[mode]
   const action = { signin: 'SIGN IN', signup: 'CREATE ACCOUNT', forgot: 'SEND RESET LINK', reset: 'SAVE PASSWORD', phone: codeSent ? 'VERIFY AND SIGN IN' : 'SEND CODE' }[mode]
 
   return (
@@ -149,7 +156,7 @@ function AuthForm({ account }: { account: AccountApi }) {
         {mode !== 'reset' && mode !== 'phone' && <Field id="account-email" label="Email" type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />}
         {mode === 'phone' && (
           <>
-            <Field id="account-phone" label="Mobile number" type="tel" inputMode="tel" autoComplete="tel-national" placeholder="98765 43210" value={phone} readOnly={codeSent} onChange={(e) => setPhone(e.target.value)} error={errors.phone} hint="Indian mobile numbers only. Standard SMS rates may apply." />
+            <Field id="account-phone" label={channel === 'whatsapp' ? 'WhatsApp number' : 'Mobile number'} type="tel" inputMode="tel" autoComplete="tel-national" placeholder="98765 43210" value={phone} readOnly={codeSent} onChange={(e) => setPhone(e.target.value)} error={errors.phone} hint={channel === 'whatsapp' ? 'Indian mobile numbers registered on WhatsApp.' : 'Indian mobile numbers only. Standard SMS rates may apply.'} />
             {codeSent && <Field id="account-code" label="6-digit code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} error={errors.code} />}
           </>
         )}
@@ -174,12 +181,13 @@ function AuthForm({ account }: { account: AccountApi }) {
           {busy ? <Spinner label="Please wait" /> : <>{action} <ArrowRight size={15} /></>}
         </button>
       </form>
-      {(mode === 'signin' || mode === 'signup') && (providers.google || providers.phone) && (
+      {(mode === 'signin' || mode === 'signup') && (providers.google || providers.whatsapp || providers.sms) && (
         <div className="account-providers">
           <span className="account-or">or</span>
           {/* A full page navigation: Google sign-in cannot run inside fetch. */}
           {providers.google && <a className="button button-outline" href="/api/account/google">CONTINUE WITH GOOGLE</a>}
-          {providers.phone && <button type="button" className="button button-outline" onClick={() => change('phone')}>CONTINUE WITH PHONE</button>}
+          {providers.whatsapp && <button type="button" className="button button-outline" onClick={() => usePhone('whatsapp')}>CONTINUE WITH WHATSAPP</button>}
+          {providers.sms && <button type="button" className="button button-outline" onClick={() => usePhone('sms')}>CONTINUE WITH SMS CODE</button>}
         </div>
       )}
       {mode !== 'reset' && (

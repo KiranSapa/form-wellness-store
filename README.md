@@ -133,6 +133,8 @@ Shoppers can sign up, sign in, reset a password and see their order history at `
 
 **Phone OTP:** enable the Phone provider in Supabase and connect an SMS provider. Sending to Indian numbers needs DLT registration. Enable CAPTCHA or spend limits with the SMS provider, since OTP endpoints attract abuse.
 
+**WhatsApp codes:** Supabase sends these only through its Twilio or Twilio Verify provider, and Twilio needs a WhatsApp sender. Then set `OTP_CHANNELS` to `whatsapp` (or `sms,whatsapp`) with `npx wrangler secret put OTP_CHANNELS`.
+
 Each button appears only once its provider is enabled.
 
 ### Payments

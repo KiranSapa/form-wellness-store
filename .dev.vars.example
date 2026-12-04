@@ -4,6 +4,8 @@ SUPABASE_URL=https://YOUR-PROJECT.supabase.co
 SUPABASE_SECRET_KEY=
 # Payment simulator (no money moves). Ignored once Razorpay keys are set.
 PAYMENT_MODE=mock
+# Code sign-in channels once Supabase phone sign-in is on: sms, whatsapp or sms,whatsapp
+# OTP_CHANNELS=whatsapp
 # Razorpay TEST keys. Live keys are refused unless PAYMENTS_LIVE=true.
 # RAZORPAY_KEY_ID=rzp_test_xxx
 # RAZORPAY_KEY_SECRET=

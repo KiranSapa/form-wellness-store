@@ -71,7 +71,7 @@ async function authError(response: Response): Promise<never> {
   if (error.error_code === 'same_password') throw new HttpError(400, 'Choose a password you have not used before.')
   if (error.error_code === 'otp_expired') throw new HttpError(401, 'That code is wrong or has expired. Request a new one.')
   if (error.error_code === 'phone_provider_disabled' || error.error_code === 'otp_disabled') throw new HttpError(503, 'Phone sign-in is not available right now.')
-  if (error.error_code === 'sms_send_failed') throw new HttpError(502, 'We could not send the text message. Try again or use another way to sign in.')
+  if (error.error_code === 'sms_send_failed') throw new HttpError(502, 'We could not send the code. Try again or use another way to sign in.')
   if (error.error_code === 'signup_disabled') throw new HttpError(503, 'New accounts are not open yet. You can still check out as a guest.')
   if (response.status === 401 || response.status === 403) throw new HttpError(401, 'That link has expired. Request a new one.')
   console.error('auth failed', response.status, error.error_code, error.msg)
@@ -123,8 +123,8 @@ export async function authProviders(env: Env) {
   return { google: Boolean(data.external?.google), phone: Boolean(data.external?.phone) }
 }
 
-export async function authSendOtp(env: Env, phone: string) {
-  const response = await authPost(env, 'otp', { phone, create_user: true })
+export async function authSendOtp(env: Env, phone: string, channel: 'sms' | 'whatsapp') {
+  const response = await authPost(env, 'otp', { phone, channel, create_user: true })
   if (!response.ok) await authError(response)
 }
 
