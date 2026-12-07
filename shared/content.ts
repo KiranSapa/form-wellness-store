@@ -46,15 +46,6 @@ export const CONTENT_GROUPS: ContentGroup[] = [
       text('hero.imageAlt', 'Photo description (for screen readers)', 'FORM products', 160),
     ],
   },
-  {
-    title: 'Featured product',
-    fields: [
-      text('featured.eyebrow', 'Small label', 'THE PERFORMANCE COLLECTION'),
-      text('featured.titleTop', 'Heading, first line', 'ONE SACHET.', 30),
-      text('featured.titleAccent', 'Heading, second line', 'EVERY TRAINING DAY.', 30),
-      long('featured.body', 'Paragraph', '', 400, 'Leave blank to describe the featured product automatically.'),
-    ],
-  },
   { title: 'Science', fields: heading('science', 'PERFORMANCE SCIENCE', 'WHAT’S INSIDE,', 'EXPLAINED.', 'Three ingredients, explained plainly: what they are, what they do in the body, and how strong the research really is.') },
   { title: 'Collections', fields: heading('categories', 'THE COLLECTIONS', 'WELLNESS IS', 'PERSONAL.', "Three collections, one standard: every ingredient explained. Performance is first; Men's and Women's Wellness are in development.") },
   {
@@ -71,10 +62,10 @@ export const CONTENT_GROUPS: ContentGroup[] = [
 
 export const CONTENT_FIELDS = CONTENT_GROUPS.flatMap((group) => group.fields)
 
-export const SECTION_IDS = ['featured', 'science', 'categories', 'collection', 'newsletter'] as const
+export const SECTION_IDS = ['science', 'categories', 'collection', 'newsletter'] as const
 export type SectionId = (typeof SECTION_IDS)[number]
-export const SECTION_LABELS: Record<SectionId, string> = { featured: 'Featured product', science: 'Science', categories: 'Collections', collection: 'Shop', newsletter: 'Newsletter' }
-/** The featured product and the shop are where buying happens, so they cannot be hidden. */
+export const SECTION_LABELS: Record<SectionId, string> = { science: 'Science', categories: 'Collections', collection: 'Shop', newsletter: 'Newsletter' }
+/** The shop is where buying happens, so it cannot be hidden. */
 export const HIDEABLE: SectionId[] = ['science', 'categories', 'newsletter']
 
 export type SiteContent = { text: Record<string, string>; order: SectionId[]; hidden: SectionId[] }

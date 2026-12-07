@@ -19,7 +19,7 @@ export const categories: Category[] = [
     concepts: ['Running', 'Gym training', 'Weight lifting', 'Endurance', 'Cross-training', 'Recreational sport'],
     note: 'Per sachet: 3 g creatine, 500 mg taurine, 100 mg magnesium, 450 mg sodium + potassium. Full nutrition panel before launch.',
     action: 'Shop FORM /01',
-    href: '#performance',
+    href: '#/products/form-01',
     featured: true,
   },
   {

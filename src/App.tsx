@@ -5,7 +5,6 @@ import { CartDrawer } from './components/CartDrawer'
 import { Categories } from './components/Categories'
 import { Checkout } from './components/Checkout'
 import { Collection } from './components/Collection'
-import { FeaturedProduct } from './components/FeaturedProduct'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { Hero } from './components/Hero'
@@ -34,7 +33,7 @@ import type { FlavourId, Product } from './types'
 // The dashboard is a separate chunk that shoppers never download.
 const AdminApp = lazy(() => import('./admin/AdminApp'))
 
-const SECTIONS = ['performance', 'science', 'categories', 'collection', 'footer']
+const SECTIONS = ['science', 'categories', 'collection', 'footer']
 const motionBehaviour = (): ScrollBehavior =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
 
@@ -146,7 +145,7 @@ function App() {
           flavours={performanceProduct.flavours.filter((item) => item.pouch)}
           onPickFlavour={(id) => {
             setFlavourId(id)
-            document.getElementById('performance')?.scrollIntoView({ behavior: motionBehaviour() })
+            navigate(productHref(performanceProduct.slug))
           }}
           onShopFlavour={(id) => {
             setFlavourId(id)
@@ -157,7 +156,6 @@ function App() {
         {/* Order and visibility are set in the admin dashboard. */}
         {sectionOrder().map((id) => (
           <Fragment key={id}>
-            {id === 'featured' && <FeaturedProduct product={performanceProduct} flavourId={flavourId} onFlavourChange={setFlavourId} onAdd={addToCart} />}
             {id === 'science' && <Science />}
             {id === 'categories' && <Categories />}
             {id === 'collection' && (

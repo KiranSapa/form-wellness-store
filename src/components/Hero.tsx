@@ -1,5 +1,6 @@
 import { copy, sectionVisible } from '../data/content'
-import { flavourImage, flavourSrcSet } from '../data/catalog'
+import { flavourImage, flavourSrcSet, performanceProduct } from '../data/catalog'
+import { productHref } from '../hooks/useHashRoute'
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
 import { useMotionValueEvent, useScroll } from 'motion/react'
 import { ArrowDownRight, ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play, Plus } from 'lucide-react'
@@ -118,7 +119,7 @@ export function Hero({ flavours, onPickFlavour, onShopFlavour }: HeroProps) {
         <div className="hero-side">
           <p className="hero-description">{copy('hero.body')}</p>
           <div className="hero-ctas">
-            <a className="button button-dark" href="#performance">{copy('hero.primaryLabel')} <ArrowUpRight size={16} /></a>
+            <a className="button button-dark" href={productHref(performanceProduct.slug)}>{copy('hero.primaryLabel')} <ArrowUpRight size={16} /></a>
             {sectionVisible('science') && <a className="text-link" href="#science">{copy('hero.secondaryLabel')} <ArrowDownRight size={15} /></a>}
           </div>
         </div>

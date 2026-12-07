@@ -1,5 +1,6 @@
 import { ArrowUpRight, Instagram, Leaf } from 'lucide-react'
-import { categories, categoryLabel } from '../data/catalog'
+import { categories, categoryLabel, performanceProduct } from '../data/catalog'
+import { productHref } from '../hooks/useHashRoute'
 import { Wordmark } from './Wordmark'
 
 const soon = <small>COMING SOON</small>
@@ -20,7 +21,7 @@ export function Footer() {
           {categories.map((category) => (
             <a key={category.id} href={`#category-${category.id}`}>{categoryLabel(category)}</a>
           ))}
-          <a href="#performance">FORM /01</a>
+          <a href={productHref(performanceProduct.slug)}>FORM /01</a>
         </nav>
         <nav className="footer-col" aria-label="The brand">
           <span>THE BRAND</span>
