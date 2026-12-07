@@ -15,6 +15,7 @@ import { Newsletter } from './components/Newsletter'
 import { OrderStatus } from './components/OrderStatus'
 import type { AddToBag } from './components/ProductCard'
 import { ProductDetail } from './components/ProductDetail'
+import { SachetStory } from './components/SachetStory'
 import { Science } from './components/Science'
 import { SearchOverlay } from './components/SearchOverlay'
 import { Toast } from './components/Toast'
@@ -152,6 +153,7 @@ function App() {
             navigate(productHref(performanceProduct.slug))
           }}
         />
+        <SachetStory />
         {/* Order and visibility are set in the admin dashboard. */}
         {sectionOrder().map((id) => (
           <Fragment key={id}>

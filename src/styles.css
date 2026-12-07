@@ -1082,3 +1082,56 @@ button:focus-visible,a:focus-visible,input:focus-visible { outline:2px solid #82
 .button-outline { background:transparent; border:1px solid var(--ink); color:var(--ink); }
 .account-switch button:disabled { opacity:.55; cursor:default; }
 .field input[readonly] { background:#eceade; }
+
+/* ======================================================================
+   "Four actives. One sachet." — pinned scene under the hero.
+   Scroll progress arrives as --p (0 → 1); the sachet turns to face the
+   visitor by 75%, and each ingredient row draws in over 14% of the scroll.
+   ====================================================================== */
+.sachet-story { --p:0; position:relative; height:280vh; background:#e5e4d9; }
+.sachet-sticky { position:sticky; top:0; height:100vh; height:100svh; overflow:hidden; display:flex; flex-direction:column; align-items:center; padding:clamp(96px,14vh,140px) 5% 16vh; background:linear-gradient(180deg,#111310 0%,#171916 84%,#e5e4d9 100%); color:#f4f2eb; }
+.sachet-head { text-align:center; opacity:calc(.35 + var(--p) * 4); }
+.sachet-kicker { display:block; font-size:12px; line-height:16px; font-weight:700; letter-spacing:1.6px; color:var(--lime); }
+.sachet-head h2 { font-family:var(--serif); font-size:clamp(32px,3.6vw,48px); line-height:1; letter-spacing:-.05em; font-weight:600; margin:12px 0 0; text-wrap:balance; }
+.sachet-head h2 em { font-style:normal; color:#8b8d80; }
+
+.sachet-stage { position:relative; flex:1; width:100%; perspective:1400px; }
+.sachet-rows { position:absolute; left:50%; top:50%; width:min(920px,100%); margin:0; translate:-50% -50%; display:flex; flex-direction:column; gap:clamp(20px,4.6vh,40px); }
+.sachet-row { --r:clamp(0, calc((var(--p) - var(--s)) / .14), 1); position:relative; display:flex; justify-content:space-between; align-items:flex-end; gap:24px; padding-bottom:12px; }
+.sachet-row::after { content:''; position:absolute; left:0; right:0; bottom:0; height:1px; background:rgb(244 242 235 / .34); transform:scaleX(var(--r)); }
+.sachet-row dt,.sachet-row dd { opacity:var(--r); }
+.sachet-row dt { font-size:14px; line-height:20px; font-weight:700; letter-spacing:1.3px; text-transform:uppercase; transform:translateX(calc((1 - var(--r)) * 32px)); }
+.sachet-row dd { margin:0; font-family:var(--serif); font-size:clamp(22px,2.4vw,32px); line-height:1; font-weight:600; letter-spacing:-.03em; color:var(--lime); transform:translateX(calc((1 - var(--r)) * -32px)); }
+.sachet-row-short { display:none; text-transform:none; letter-spacing:.02em; }
+
+/* The sachet: two printed faces on a card that turns in 3D. */
+.sachet { --t:min(1, calc(var(--p) / .75)); position:absolute; left:50%; top:50%; z-index:2; height:min(58vh,470px); aspect-ratio:2/7; container-type:inline-size; transform-style:preserve-3d; translate:-50% -50%; transform:translateY(calc((1 - var(--t)) * 70px)) rotateZ(calc((1 - var(--t)) * -14deg)) rotateY(calc((1 - var(--t)) * -200deg)); }
+.sachet-face { position:absolute; inset:0; display:flex; flex-direction:column; border-radius:4cqw; overflow:hidden; background:linear-gradient(90deg,#d9d5c7 0%,#efebdf 22%,#f6f3ea 50%,#e9e5d8 80%,#d3cfc1 100%); color:#1c1d1b; box-shadow:0 30px 50px -10px rgb(0 0 0 / .5); backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+.sachet-back { transform:rotateY(180deg); }
+/* A soft sheen that slides across as the sachet turns. */
+.sachet-face::after { content:''; position:absolute; inset:0; background:linear-gradient(100deg,transparent 30%,rgb(255 255 255 / .55) 48%,transparent 66%); transform:translateX(calc((var(--t) - .5) * 220%)); pointer-events:none; }
+.sachet-crimp { flex:none; height:8%; background:repeating-linear-gradient(90deg,#c9df84 0 3cqw,#b3cc68 3cqw 5cqw); }
+.sachet-print { flex:1; display:flex; flex-direction:column; align-items:flex-start; padding:16cqw 12cqw 10cqw; font-family:var(--serif); }
+.sachet-print b { font-size:27cqw; line-height:.9; letter-spacing:-.04em; font-weight:700; }
+.sachet-num { font-size:12cqw; margin-top:4cqw; }
+.sachet-line { font-family:'DM Sans',sans-serif; font-size:7.5cqw; line-height:1.25; font-weight:600; letter-spacing:.06em; margin-top:12cqw; }
+.sachet-rule { width:34%; height:2cqw; margin-top:6cqw; background:#b3cc68; }
+.sachet-flavour { margin-top:auto; font-family:'DM Sans',sans-serif; font-size:8cqw; font-weight:600; letter-spacing:.18em; color:#6f8a3c; writing-mode:vertical-rl; rotate:180deg; }
+.sachet-print--back { align-items:center; justify-content:center; gap:5cqw; font-family:'DM Sans',sans-serif; font-size:7cqw; font-weight:700; letter-spacing:.14em; text-align:center; color:#5b5d55; }
+.sachet-bars { width:44%; height:12cqw; margin-top:10cqw; background:repeating-linear-gradient(90deg,#2a2b28 0 1.4cqw,transparent 1.4cqw 2.6cqw,#2a2b28 2.6cqw 3.2cqw,transparent 3.2cqw 4.6cqw); }
+
+.sachet-foot { margin:0; font-size:14px; line-height:20px; color:#d6d4cc; text-align:center; }
+
+@media (max-width:680px) {
+ .sachet-story { height:240vh; }
+ .sachet-sticky { padding-top:96px; }
+ .sachet { height:min(44vh,330px); }
+ .sachet-rows { gap:clamp(16px,3.6vh,28px); }
+ .sachet-row dt { font-size:12px; line-height:16px; letter-spacing:1px; }
+ .sachet-row-long { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+ .sachet-row-short { display:inline; }
+}
+/* Reduced motion: no pinning, no turning; the finished scene as a normal section. */
+.sachet-story.is-static { height:auto; }
+.sachet-story.is-static .sachet-sticky { position:relative; height:auto; min-height:760px; }
+.sachet-story.is-static .sachet-stage { min-height:560px; }
