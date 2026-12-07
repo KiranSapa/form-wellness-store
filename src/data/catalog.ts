@@ -298,9 +298,10 @@ function fromApi(item: ApiProduct): Product {
   const local = builtIn.find((product) => product.slug === item.slug)
   const flavours: Flavour[] = item.flavours.map((flavour) => {
     const art = performanceProduct.flavours.find((known) => known.id === flavour.slug)
-    // Built-in photography belongs to FORM /01; other products use their own uploads.
+    // Photos uploaded in the admin win (the flavour's own, then the product's). Without one,
+    // FORM /01 products fall back to the built-in pouch photography.
     const ownArt = item.slug.startsWith('form-01') ? art : undefined
-    const image = flavour.image ?? (ownArt ? undefined : item.images[0] ?? '/favicon.svg')
+    const image = flavour.image ?? item.images[0] ?? (ownArt ? undefined : '/favicon.svg')
     return {
       id: flavour.slug,
       name: flavour.name,
