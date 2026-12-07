@@ -191,6 +191,8 @@ export function Hero({ flavours, onPickFlavour, onShopFlavour }: HeroProps) {
                       top: `${flavour.hotspot.y}%`,
                       ['--spot' as string]: flavour.colour,
                       animationDelay: `${1.2 + index * 0.15}s`,
+                      // Rings start once all three dots are in, one dot after another.
+                      ['--pulse-delay' as string]: `${2.2 + index * 0.45}s`,
                     }}
                     onClick={() => onPickFlavour(flavour.id)}
                     aria-label={`Choose ${flavour.name} and view FORM /01`}
