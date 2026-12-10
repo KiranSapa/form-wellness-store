@@ -12,7 +12,7 @@ export function Footer() {
         <div className="footer-brand">
           <Wordmark href="#home" className="footer-wordmark" />
           <p>Wellness engineered<br />for everyday performance.</p>
-          <a className="social-link" href="https://www.instagram.com/" target="_blank" rel="noreferrer">
+          <a className="social-link" href="https://www.instagram.com/myformwelness/" target="_blank" rel="noreferrer" aria-label="FORM on Instagram (opens in a new tab)">
             <Instagram size={17} /> INSTAGRAM <ArrowUpRight size={13} />
           </a>
         </div>
