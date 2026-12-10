@@ -124,7 +124,7 @@ function Editor({ initial, reload }: { initial: AdminProduct; reload: () => void
           {text('Descriptor', product.descriptor, (descriptor) => set({ descriptor }))}
           <div className="field"><label>Category<select value={product.category} onChange={(e) => set({ category: e.target.value as AdminProduct['category'] })}><option value="athlete">Athlete</option><option value="men">Men</option><option value="women">Women</option></select></label></div>
           <div className="field"><label>Selling status<select value={product.status} onChange={(e) => set({ status: e.target.value as AdminProduct['status'] })}><option value="available">Available</option><option value="coming-soon">Coming soon</option></select></label></div>
-          {text('Compare-at price (₹)', product.compareAtPrice?.toString() ?? '', (v) => set({ compareAtPrice: v ? Number(v) : null }), { type: 'number', min: 1, step: 1 })}
+          {text('MRP (₹), smallest pack, if no pack MRP', product.compareAtPrice?.toString() ?? '', (v) => set({ compareAtPrice: v ? Number(v) : null }), { type: 'number', min: 1, step: 1 })}
           {text('Format, e.g. 30 sachets', product.details.format ?? '', (format) => set({ details: { ...product.details, format } }))}
           {text('Sort order', String(product.sortOrder), (v) => set({ sortOrder: Number(v) }), { type: 'number', min: 0, step: 1 })}
         </div>
@@ -174,6 +174,7 @@ function Editor({ initial, reload }: { initial: AdminProduct; reload: () => void
             {text('Note', variant.metadata.note ?? '', (note) => setVariant(index, { metadata: { ...variant.metadata, note } }))}
             {text('SKU', variant.sku, (sku) => setVariant(index, { sku }), { required: true })}
             {text('Price (₹)', variant.price ? String(variant.price) : '', (v) => setVariant(index, { price: Number(v) }), { type: 'number', min: 1, step: 1, required: true })}
+            {text('MRP (₹)', variant.metadata.mrp ? String(variant.metadata.mrp) : '', (v) => setVariant(index, { metadata: { ...variant.metadata, mrp: v ? Number(v) : null } }), { type: 'number', min: 1, step: 1 })}
             {variant.id
               ? <p className="adm-stock">Stock {variant.stock} ({variant.reserved} reserved)<br /><a href="#/admin/inventory">Change in Inventory</a></p>
               : text('Opening stock', String(variant.stock), (v) => setVariant(index, { stock: Number(v) }), { type: 'number', min: 0, step: 1 })}

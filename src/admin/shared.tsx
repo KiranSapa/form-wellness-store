@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { ApiError, api } from '../lib/api'
 
 export type Role = 'admin' | 'staff'
-export type AdminVariant = { id: string; flavour: string; packCode: string; sku: string; price: number; active: boolean; stock: number; reserved: number; metadata: { label: string; servings: number; note?: string } }
+export type AdminVariant = { id: string; flavour: string; packCode: string; sku: string; price: number; active: boolean; stock: number; reserved: number; metadata: { label: string; servings: number; note?: string; mrp?: number | null } }
 export type AdminProduct = {
   id: string | null; name: string; slug: string; descriptor: string; description: string; category: 'athlete' | 'men' | 'women'
   status: 'available' | 'coming-soon'; price: number | null; compareAtPrice: number | null; images: string[]; ingredients: string[]

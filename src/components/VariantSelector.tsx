@@ -1,5 +1,5 @@
 import { useId, useRef, type KeyboardEvent } from 'react'
-import { formatPrice } from '../data/catalog'
+import { discountPercent, formatPrice } from '../data/catalog'
 import type { Variant } from '../types'
 
 type VariantSelectorProps = { variants: Variant[]; value: string; onChange: (id: string) => void }
@@ -42,6 +42,9 @@ export function VariantSelector({ variants, value, onChange }: VariantSelectorPr
               <b>{variant.servings}</b>
               <span className="variant-label">SERVINGS</span>
               <span className="variant-price">{formatPrice(variant.price)}</span>
+              {variant.mrp && variant.mrp > variant.price && discountPercent(variant.price, variant.mrp) >= 1 && (
+                <mark className="discount-badge">{discountPercent(variant.price, variant.mrp)}% OFF</mark>
+              )}
               {variant.note && <small>{variant.note}</small>}
             </button>
           )

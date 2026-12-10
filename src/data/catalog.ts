@@ -254,6 +254,20 @@ export function findFlavour(product: Product, flavourId: string) {
 }
 
 /** A pack size priced and stocked for one flavour. available is null when stock is not tracked (demo mode). */
+/**
+ * MRP for a pack: its own, or for the smallest pack the product-level compare-at price
+ * (which was always shown against the "From" price). Only returned when it is above the price.
+ */
+export function mrpFor(product: Product, variant: Pick<Variant, 'id' | 'price' | 'mrp'>) {
+  const mrp = variant.mrp ?? (variant.id === product.variants[0]?.id ? product.compareAtPrice ?? undefined : undefined)
+  return mrp && mrp > variant.price ? mrp : undefined
+}
+
+/** Whole-number discount from MRP, rounded down so the badge never overstates the saving. */
+export function discountPercent(price: number, mrp: number) {
+  return Math.floor(((mrp - price) / mrp) * 100)
+}
+
 export function variantFor(product: Product, flavourId: string, variantId: string) {
   const variant = findVariant(product, variantId)
   if (!variant) return undefined
@@ -283,7 +297,7 @@ export type ApiProduct = {
   ingredients: string[]
   details: { format?: string; body?: string }
   flavours: { slug: string; name: string; colour: string; image: string | null }[]
-  variants: { flavour: string; packCode: string; price: number; available: number; metadata: { label?: string; servings?: number; note?: string } }[]
+  variants: { flavour: string; packCode: string; price: number; available: number; metadata: { label?: string; servings?: number; note?: string; mrp?: number | null } }[]
 }
 
 export type ApiCatalog = {
@@ -319,10 +333,12 @@ function fromApi(item: ApiProduct): Product {
       label: sku.metadata.label ?? sku.packCode,
       servings: sku.metadata.servings ?? 1,
       note: sku.metadata.note || undefined,
+      mrp: sku.metadata.mrp || undefined,
       price: sku.price,
       skus: {},
     }
     pack.price = Math.min(pack.price, sku.price)
+    pack.mrp = Math.max(pack.mrp ?? 0, sku.metadata.mrp ?? 0) || undefined
     pack.skus![sku.flavour] = { price: sku.price, available: sku.available }
     packs.set(sku.packCode, pack)
   }

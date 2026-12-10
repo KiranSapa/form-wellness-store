@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { ArrowUpRight, Bell, Check, Plus } from 'lucide-react'
-import { categoryLabelById, formatPrice, variantFor } from '../data/catalog'
+import { categoryLabelById, formatPrice, mrpFor, variantFor } from '../data/catalog'
 import { productHref } from '../hooks/useHashRoute'
 import type { FlavourId, Product } from '../types'
 import { FlavourSelector } from './FlavourSelector'
+import { MrpSaving } from './MrpSaving'
 import { ProductImage } from './ProductImage'
 import { Rating } from './Rating'
 import { WishlistButton } from './WishlistButton'
@@ -57,7 +58,9 @@ export function ProductCard({ product, onAdd, onNotify, saved, onToggleWishlist,
         <Rating average={product.rating.average} count={product.rating.count} />
         <div className="product-card-price">
           <b>{product.variants.length > 1 ? `From ${formatPrice(product.price)}` : formatPrice(product.price)}</b>
-          {product.compareAtPrice && product.price && product.compareAtPrice > product.price ? <s className="compare-price">{formatPrice(product.compareAtPrice)}</s> : null}
+          {product.price !== null && product.variants[0] && (
+            <MrpSaving price={product.price} mrp={mrpFor(product, { ...product.variants[0], price: product.price })} />
+          )}
           <span>{available ? `${variant.servings} servings` : 'in development'}</span>
         </div>
         {product.flavours.length > 0 && flavourId ? (

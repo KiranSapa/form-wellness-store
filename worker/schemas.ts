@@ -81,7 +81,7 @@ export const product = z
           price: rupees,
           active: z.boolean(),
           stock: z.number().int().min(0).max(1_000_000).default(0),
-          metadata: z.object({ label: text(60, 1), servings: z.number().int().min(1).max(1000), note: text(100).default('') }),
+          metadata: z.object({ label: text(60, 1), servings: z.number().int().min(1).max(1000), note: text(100).default(''), mrp: rupees.nullable().default(null) }),
         }),
       )
       .max(60),

@@ -4,6 +4,7 @@ import {
   categoryLabelById,
   findProductBySlug,
   formatPrice,
+  mrpFor,
   PRICE_NOTE,
   products,
   flavourImage,
@@ -21,6 +22,7 @@ import { ProductImage } from './ProductImage'
 import { QuantityStepper } from './QuantityStepper'
 import { Rating } from './Rating'
 import { Spinner } from './Spinner'
+import { MrpSaving } from './MrpSaving'
 import { VariantSelector } from './VariantSelector'
 import { WishlistButton } from './WishlistButton'
 
@@ -84,7 +86,9 @@ export function ProductDetail({ slug, initialFlavour, onAdd, onNotify, wishlist,
   const variant = flavour ? variantFor(product, flavour.id, variantId) : undefined
   const soldOut = variant?.available === 0
   const maxQuantity = Math.max(1, Math.min(MAX_QTY, variant?.available ?? MAX_QTY))
-  const packs = product.variants.map((item) => (flavour && variantFor(product, flavour.id, item.id)) || item)
+  const packs = product.variants
+    .map((item) => (flavour && variantFor(product, flavour.id, item.id)) || item)
+    .map((item) => ({ ...item, mrp: mrpFor(product, item) }))
   const isFlagshipFormula = product.slug.startsWith('form-01')
   const available = product.status === 'available' && flavour && variant
   const related = [
@@ -190,7 +194,7 @@ export function ProductDetail({ slug, initialFlavour, onAdd, onNotify, wishlist,
               </div>
               <div className="product-info-price">
                 <b>{formatPrice(variant.price)}</b>
-                {product.compareAtPrice && product.compareAtPrice > variant.price ? <s className="compare-price">{formatPrice(product.compareAtPrice)}</s> : null}
+                <MrpSaving price={variant.price} mrp={mrpFor(product, variant)} />
                 <span>{formatPrice(Math.round(variant.price / variant.servings))} PER SERVING</span>
               </div>
               <small className="price-note">{PRICE_NOTE}</small>

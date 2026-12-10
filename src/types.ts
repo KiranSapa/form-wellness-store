@@ -47,6 +47,8 @@ export type Variant = {
   /** Price in INR (indicative until confirmed) */
   price: number
   note?: string
+  /** Maximum retail price (MRP) in INR, when set. The discount is worked out from it. */
+  mrp?: number
   /** Server price and stock per flavour slug. Absent in demo mode. */
   skus?: Record<string, { price: number; available: number }>
 }
