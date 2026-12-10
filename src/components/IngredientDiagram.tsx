@@ -56,10 +56,10 @@ function CreatineDiagram({ colour }: { colour: string }) {
         <path d="M76 90 H112" className="feed" stroke={colour} />
         <circle cx="0" cy="0" r="3.5" fill={colour} className="phosphate" />
       </g>
-      <text x="246" y="72" className="diagram-caption">ENERGY</text>
-      <text x="246" y="86" className="diagram-caption">FOR SHORT,</text>
-      <text x="246" y="100" className="diagram-caption">INTENSE</text>
-      <text x="246" y="114" className="diagram-caption">EFFORTS</text>
+      <text x="242" y="72" className="diagram-caption diagram-caption-tight">ENERGY</text>
+      <text x="242" y="86" className="diagram-caption diagram-caption-tight">FOR SHORT,</text>
+      <text x="242" y="100" className="diagram-caption diagram-caption-tight">INTENSE</text>
+      <text x="242" y="114" className="diagram-caption diagram-caption-tight">EFFORTS</text>
     </svg>
   )
 }
@@ -77,7 +77,8 @@ function TaurineDiagram({ colour }: { colour: string }) {
         <text x="256" y="100" className="atom">OH</text>
         <text x="262" y="44" className="atom small">O</text>
       </g>
-      <text x="44" y="150" className="diagram-caption">C₂H₇NO₃S · 2-AMINOETHANESULFONIC ACID</text>
+      <text x="44" y="146" className="diagram-caption">C₂H₇NO₃S</text>
+      <text x="44" y="162" className="diagram-caption">2-AMINOETHANESULFONIC ACID</text>
       <text x="44" y="30" className="diagram-caption">SIMPLIFIED STRUCTURE</text>
     </svg>
   )

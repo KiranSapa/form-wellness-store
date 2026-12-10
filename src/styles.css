@@ -370,10 +370,12 @@ button:focus-visible,a:focus-visible,input:focus-visible { outline:2px solid #82
 .ingredient-number { font-size:11px; letter-spacing:1.4px; color:var(--muted); padding-top:9px; }
 .ingredient-head h3 { font-family:var(--serif); font-size:30px; letter-spacing:-1.6px; line-height:1; margin:0 0 8px; font-weight:600; }
 .ingredient-role { font-size:11px; letter-spacing:1.3px; font-weight:700; color:var(--accent); }
-.ingredient-diagram { margin:18px 22px 0; background:#f4f2eb; aspect-ratio:16/9; display:grid; place-items:center; overflow:hidden; }
-.diagram { width:100%; height:100%; }
+.ingredient-diagram { margin:18px 22px 0; background:#f4f2eb; overflow:hidden; flex:none; }
+/* Sized by its own 320×180 viewBox, so every engine gives the same 16:9 box. */
+.diagram { display:block; width:100%; height:auto; aspect-ratio:16/9; }
 .diagram text { font-family:'DM Sans',sans-serif; fill:#2b2e27; }
 .diagram-caption { font-size:11px; letter-spacing:1.3px; fill:#7a7c72 !important; font-weight:600; }
+.diagram-caption-tight { letter-spacing:.6px; }
 /* electrolytes */
 .membrane path { fill:none; stroke:#b9baae; stroke-width:1.5; }
 .signal { fill:none; stroke-width:2; stroke-dasharray:28 292; stroke-dashoffset:320; opacity:0; }
