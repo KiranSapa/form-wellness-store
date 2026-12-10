@@ -1118,3 +1118,22 @@ button:focus-visible,a:focus-visible,input:focus-visible { outline:2px solid #82
 .sachet-story.is-static { height:auto; }
 .sachet-story.is-static .sachet-sticky { position:relative; height:auto; min-height:820px; }
 .sachet-story.is-static .sachet-stage { min-height:600px; }
+
+/* ---------- Phones and tablets: no zoom anywhere in the hero ----------
+   On a small screen the photo scaling up (on load, in a loop, and between slides) reads as the
+   page zooming in. Here the photo is revealed with an upward wipe (the same language as the
+   slide wipes), then the slow pan across the three pouches is the only motion that keeps going. */
+@media (max-width:900px) {
+ .hero-zoom { transform:none; animation:none; will-change:auto; }
+ .hero-photo { animation:photo-reveal 1.1s .1s cubic-bezier(.65,0,.2,1) both; }
+ @keyframes photo-reveal { from { clip-path:inset(100% 0 0 0); filter:brightness(1.08); } to { clip-path:inset(0 0 0 0); filter:none; } }
+ .has-moved .hero-slide.is-leaving { animation-name:recede-flat; }
+ @keyframes recede-flat { to { translate:-8% 0; filter:brightness(.82); } }
+ .has-moved[data-dir=prev] .hero-slide.is-leaving { animation-name:recede-flat-prev; }
+ @keyframes recede-flat-prev { to { translate:8% 0; filter:brightness(.82); } }
+ .flavour-slide-media img,.hero-slide.is-active .flavour-slide-media img { scale:1; }
+ .sachet-tile { transform:translateY(calc((1 - var(--e)) * 120px)) rotate(calc((1 - var(--e)) * var(--tilt))); }
+}
+@media (max-width:900px) and (prefers-reduced-motion: reduce) {
+ .hero-photo { animation:none; }
+}
