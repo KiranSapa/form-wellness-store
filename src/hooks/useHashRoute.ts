@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 export type Route =
   | { page: 'home'; anchor: string }
   | { page: 'product'; slug: string }
+  | { page: 'collection'; slug: string }
   | { page: 'checkout' }
   | { page: 'account' }
   | { page: 'order'; id: string; token: string }
@@ -12,6 +13,8 @@ export type Route =
 function parse(hash: string): Route {
   const product = hash.match(/^#\/products\/([\w-]+)/)
   if (product) return { page: 'product', slug: product[1] }
+  const collection = hash.match(/^#\/collections\/([\w-]+)/)
+  if (collection) return { page: 'collection', slug: collection[1] }
   if (hash.startsWith('#/checkout')) return { page: 'checkout' }
   if (hash.startsWith('#/account')) return { page: 'account' }
   const order = hash.match(/^#\/order\/([\w-]+)\/([\w-]+)/)
@@ -24,7 +27,7 @@ function parse(hash: string): Route {
 }
 
 /**
- * Minimal hash router. "#/products/<slug>", "#/checkout" and "#/tools" are pages; any other hash
+ * Minimal hash router. "#/products/<slug>", "#/collections/<slug>", "#/checkout" and "#/tools" are pages; any other hash
  * (e.g. "#collection") is an in-page anchor on the home page. Works on static hosting
  * with no server rewrites.
  */
@@ -41,6 +44,7 @@ export function useHashRoute() {
 }
 
 export const productHref = (slug: string) => `#/products/${slug}`
+export const collectionHref = (slug: string) => `#/collections/${slug}`
 export const CHECKOUT_HREF = '#/checkout'
 export const TOOLS_HREF = '#/tools'
 export const ACCOUNT_HREF = '#/account'

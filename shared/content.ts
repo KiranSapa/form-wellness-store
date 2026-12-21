@@ -47,7 +47,7 @@ export const CONTENT_GROUPS: ContentGroup[] = [
     ],
   },
   { title: 'Science', fields: heading('science', 'PERFORMANCE SCIENCE', 'WHAT’S INSIDE,', 'EXPLAINED.', 'Three ingredients, explained plainly: what they are, what they do in the body, and how strong the research really is.') },
-  { title: 'Collections', fields: heading('categories', 'THE COLLECTIONS', 'WELLNESS IS', 'PERSONAL.', "Three collections, one standard: every ingredient explained. Performance is first; Men's and Women's Wellness are in development.") },
+  { title: 'Collections', fields: heading('categories', 'THE COLLECTIONS', 'WELLNESS IS', 'PERSONAL.', "Three collections, one standard: every ingredient explained. FORM /01 for performance, FORM /02 for men's wellness, and Women's Wellness.") },
   {
     title: 'Collection cards',
     fields: [
@@ -56,13 +56,13 @@ export const CONTENT_GROUPS: ContentGroup[] = [
       long('card.women.description', "Women's description", 'Nutrition for comfort and balance across your cycle, and every day in between.', 300),
     ],
   },
-  { title: 'Shop', fields: heading('collection', 'THE COLLECTION', 'SHOP', 'FORM.', "Two ways to start with FORM /01: the 30-serving pouch, or a 10-sachet pack to try it first. Men's and Women's Wellness are in development.") },
+  { title: 'Shop', fields: heading('collection', 'THE COLLECTION', 'SHOP', 'FORM.', "Everything you can buy today. New here? Start with the FORM /01 pouch, or try a sachet pack first.") },
   { title: 'Newsletter', fields: heading('newsletter', 'STAY IN THE KNOW', 'GOOD THINGS', 'ARE IN MOTION.', "Launch news, early access to new formulas and the research we're reading.") },
 ]
 
 export const CONTENT_FIELDS = CONTENT_GROUPS.flatMap((group) => group.fields)
 
-export const SECTION_IDS = ['science', 'categories', 'collection', 'newsletter'] as const
+export const SECTION_IDS = ['categories', 'science', 'collection', 'newsletter'] as const
 export type SectionId = (typeof SECTION_IDS)[number]
 export const SECTION_LABELS: Record<SectionId, string> = { science: 'Science', categories: 'Collections', collection: 'Shop', newsletter: 'Newsletter' }
 /** The shop is where buying happens, so it cannot be hidden. */

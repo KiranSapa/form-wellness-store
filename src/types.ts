@@ -2,6 +2,10 @@ export type CategoryId = 'men' | 'women' | 'athlete'
 
 export type Category = {
   id: CategoryId
+  /** URL segment used by the collection page route: #/collections/<slug> */
+  slug: string
+  /** Product line name, e.g. "FORM /02". Absent when the collection has no line name yet. */
+  line?: string
   number: string
   /** Who the collection is for, e.g. "Men" */
   audience: string
@@ -78,6 +82,8 @@ export type Product = {
   /** Rating placeholder until real reviews exist. */
   rating: { average: number | null; count: number }
   flavours: Flavour[]
+  /** Built-in stand-in waiting for real details. Never shown when the live store is unreachable. */
+  placeholder?: boolean
 }
 
 export type EvidenceLevel = 1 | 2 | 3

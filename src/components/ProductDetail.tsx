@@ -4,6 +4,7 @@ import {
   categoryLabelById,
   findProductBySlug,
   formatPrice,
+  hasFlagshipFormula,
   mrpFor,
   PRICE_NOTE,
   products,
@@ -89,7 +90,7 @@ export function ProductDetail({ slug, initialFlavour, onAdd, onNotify, wishlist,
   const packs = product.variants
     .map((item) => (flavour && variantFor(product, flavour.id, item.id)) || item)
     .map((item) => ({ ...item, mrp: mrpFor(product, item) }))
-  const isFlagshipFormula = product.slug.startsWith('form-01')
+  const isFlagshipFormula = hasFlagshipFormula(product.slug)
   const available = product.status === 'available' && flavour && variant
   const related = [
     ...products.filter((item) => item.id !== product.id && item.category === product.category),

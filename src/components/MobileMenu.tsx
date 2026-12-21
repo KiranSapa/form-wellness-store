@@ -1,6 +1,6 @@
 import { linkVisible } from '../data/content'
 import { ArrowUpRight, Heart, Search, ShoppingBag, User, X } from 'lucide-react'
-import { categories, categoryLabel, categoryShopHref, navLinks } from '../data/catalog'
+import { categories, collectionLabel, navLinks } from '../data/catalog'
 import { useOverlay } from '../hooks/useOverlay'
 import { Wordmark } from './Wordmark'
 
@@ -69,9 +69,9 @@ export function MobileMenu({
             <a
               key={category.id}
               onClick={onClose}
-              href={categoryShopHref(category.id)}
+              href={category.href}
             >
-              <span>{category.number}</span>{categoryLabel(category)}
+              <span>{category.number}</span>{collectionLabel(category)}
             </a>
           ))}
         </div>

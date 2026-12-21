@@ -1,13 +1,17 @@
 import type { SiteContent } from '../../shared/content'
+import { collectionHref } from '../hooks/useHashRoute'
 import type { Category, CategoryId, Flavour, Product, Variant } from '../types'
 
 /**
- * Exactly three shopping categories. Performance is the flagship and is listed first.
- * Men's and women's products are concepts in development: names describe intent, not proven effects.
+ * Exactly three shopping categories, each with its own page at #/collections/<slug>.
+ * FORM /01 (performance) is the flagship and is listed first; FORM /02 is men's wellness.
+ * Names describe intent, not proven effects.
  */
 export const categories: Category[] = [
   {
     id: 'athlete',
+    slug: 'form-01',
+    line: 'FORM /01',
     number: '01',
     audience: 'Performance',
     name: 'Athlete',
@@ -19,26 +23,29 @@ export const categories: Category[] = [
     concepts: ['Running', 'Gym training', 'Weight lifting', 'Endurance', 'Cross-training', 'Recreational sport'],
     note: 'Per sachet: 3 g creatine, 500 mg taurine, 100 mg magnesium, 450 mg sodium + potassium. Full nutrition panel before launch.',
     action: 'Shop FORM /01',
-    href: '#/products/form-01',
+    href: collectionHref('form-01'),
     featured: true,
   },
   {
     id: 'men',
+    slug: 'form-02',
+    line: 'FORM /02',
     number: '02',
     audience: "Men's",
     name: 'Wellness',
     subtitle: 'FOUNDATIONS, REFINED',
     description: 'Everyday nutrition designed to support energy and overall wellbeing through demanding weeks.',
     artWord: 'BUILD',
-    conceptsLabel: 'IN DEVELOPMENT',
+    conceptsLabel: 'FOCUS AREAS',
     concepts: ['Daily vitality formula', 'Energy & wellness support', 'Foundational micronutrients'],
     note:
       'Nutritional support only. We will not promise hormone changes, and will only cite effects backed by published clinical evidence.',
-    action: "Get notified about Men's Wellness",
-    href: '#newsletter',
+    action: 'Explore FORM /02',
+    href: collectionHref('form-02'),
   },
   {
     id: 'women',
+    slug: 'womens-wellness',
     number: '03',
     audience: "Women's",
     name: 'Wellness',
@@ -49,13 +56,19 @@ export const categories: Category[] = [
     concepts: ['Period comfort', 'Menstrual wellness', 'Cycle-focused nutrition', 'Daily wellness'],
     note:
       'Supplements, not treatments. Not intended to treat or cure PMS, endometriosis, PCOS or any medical condition — speak to a doctor about symptoms.',
-    action: "Get notified about Women's Wellness",
-    href: '#newsletter',
+    action: "Explore Women's Wellness",
+    href: collectionHref('womens-wellness'),
   },
 ]
 
 export const categoryLabel = (category: Category) =>
   category.featured ? `${category.audience} — ${category.name}` : `${category.audience} ${category.name}`
+
+/** Collection name for navigation: "FORM /02 — Men's Wellness", or just the audience when there is no line name. */
+export const collectionLabel = (category: Category) => {
+  if (!category.line) return categoryLabel(category)
+  return `${category.line} — ${category.featured ? category.audience : categoryLabel(category)}`
+}
 
 /**
  * Prices are indicative placeholders in INR so the shop, cart and checkout can be exercised.
@@ -160,15 +173,59 @@ const comingSoon = (
   flavours: [],
 })
 
+export const PLACEHOLDER_IMAGE = '/images/placeholder-product.svg'
+
+const placeholderFlavour = (id: string, name: string, colour: string): Flavour => ({
+  id, name, colour, pouch: '', thumb: PLACEHOLDER_IMAGE, image: PLACEHOLDER_IMAGE, hotspot: { x: 50, y: 50 },
+})
+
+/**
+ * PLACEHOLDER PRODUCTS: same shape, packs and price pattern as FORM /01. Everything in [brackets],
+ * plus the prices, flavours and image, is a stand-in. To finish one: replace those values, give it a
+ * real id/slug, and remove `placeholder: true`. Live store equivalent: supabase/placeholders.sql.
+ */
+const placeholderProduct = (line: 'FORM /01' | 'FORM /02', letter: 'A' | 'B' | 'C', category: CategoryId): Product => {
+  const lineSlug = line === 'FORM /01' ? 'form-01' : 'form-02'
+  const id = `${lineSlug}-placeholder-${letter.toLowerCase()}`
+  return {
+    id,
+    slug: id,
+    name: `${line} [Product ${letter}]`,
+    descriptor: '[Short descriptor]',
+    code: `${line.replace('/', '/ 0')}-${letter}`,
+    category,
+    status: 'available',
+    summary: '[Placeholder description: one or two sentences on what this product is and who it is for.]',
+    format: '[30 SINGLE-SERVE SACHETS]',
+    ingredients: ['[INGREDIENT 1]', '[INGREDIENT 2]', '[INGREDIENT 3]'],
+    price: 1499,
+    variants: [
+      { id: '30', label: '30 servings', servings: 30, price: 1499, note: '[1 pouch · 30 sachets]' },
+      { id: '60', label: '60 servings', servings: 60, price: 2799, note: '[2 pouches · 60 sachets]' },
+    ],
+    keywords: ['placeholder'],
+    priceLabel: 'PRICE TO BE CONFIRMED',
+    rating: { average: null, count: 0 },
+    flavours: [placeholderFlavour('flavour-1', '[Flavour 1]', '#8a8d80'), placeholderFlavour('flavour-2', '[Flavour 2]', '#b9ab95')],
+    placeholder: true,
+  }
+}
+
 export const products: Product[] = [
   performanceProduct,
   samplerProduct,
+  placeholderProduct('FORM /01', 'A', 'athlete'),
+  placeholderProduct('FORM /01', 'B', 'athlete'),
+  placeholderProduct('FORM /01', 'C', 'athlete'),
   comingSoon('form-02', 'FORM / 002', 'FORM /02', 'Vitality', 'men',
     'Everyday nutrition designed to support energy and overall wellbeing through demanding weeks. Formula in development.',
     ['men', 'energy', 'vitality', 'daily']),
   comingSoon('form-04', 'FORM / 004', 'FORM /04', 'Daily Energy', 'men',
     'A daily wellness formula built around steady energy for busy weeks. Formula in development.',
     ['men', 'energy', 'wellness', 'daily']),
+  placeholderProduct('FORM /02', 'A', 'men'),
+  placeholderProduct('FORM /02', 'B', 'men'),
+  placeholderProduct('FORM /02', 'C', 'men'),
   comingSoon('form-03', 'FORM / 003', 'FORM /03', 'Cycle Care', 'women',
     'Nutrition for comfort and balance across your cycle, and every day in between. Formula in development.',
     ['women', 'period', 'cycle', 'menstrual', 'comfort']),
@@ -179,6 +236,17 @@ export const products: Product[] = [
 
 export function findProductBySlug(slug: string) {
   return products.find((product) => product.slug === slug)
+}
+
+export const findCategoryBySlug = (slug: string) => categories.find((category) => category.slug === slug)
+export const productsIn = (id: CategoryId) => products.filter((product) => product.category === id)
+
+/** Products made to the published FORM /01 formula. Other FORM /01 products must not inherit its facts or photos. */
+export const hasFlagshipFormula = (slug: string) => slug === performanceProduct.slug || slug === samplerProduct.slug
+
+/** The live store did not answer: never show shoppers stand-in products. */
+export function removePlaceholders() {
+  products.splice(0, products.length, ...products.filter((product) => !product.placeholder))
 }
 
 export function categoryLabelById(id: CategoryId) {
@@ -232,10 +300,6 @@ export function searchProducts(query: string, list: Product[] = products) {
     return terms.every((term) => haystack.includes(term))
   })
 }
-
-/** Where a collection link should land: the shop if it has products on sale, otherwise the Collections section. */
-export const categoryShopHref = (id: CategoryId) =>
-  products.some((product) => product.category === id && product.status === 'available') ? '#collection' : '#categories'
 
 export const navLinks = [
   { href: '#collection', label: 'Shop' },
@@ -313,9 +377,9 @@ function fromApi(item: ApiProduct): Product {
   const flavours: Flavour[] = item.flavours.map((flavour) => {
     const art = performanceProduct.flavours.find((known) => known.id === flavour.slug)
     // Photos uploaded in the admin win (the flavour's own, then the product's). Without one,
-    // FORM /01 products fall back to the built-in pouch photography.
-    const ownArt = item.slug.startsWith('form-01') ? art : undefined
-    const image = flavour.image ?? item.images[0] ?? (ownArt ? undefined : '/favicon.svg')
+    // the FORM /01 formula falls back to its built-in pouch photography, anything else to a placeholder.
+    const ownArt = hasFlagshipFormula(item.slug) ? art : undefined
+    const image = flavour.image ?? item.images[0] ?? (ownArt ? undefined : PLACEHOLDER_IMAGE)
     return {
       id: flavour.slug,
       name: flavour.name,

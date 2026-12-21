@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 700" width="560" height="700">
+  <rect width="560" height="700" fill="#dddcd1"/>
+  <path d="M150 170h260v360q0 22-22 22H172q-22 0-22-22z" fill="#eceadf" stroke="#a3a597" stroke-width="3" stroke-dasharray="10 9"/>
+  <path d="M150 212h260" stroke="#a3a597" stroke-width="3" stroke-dasharray="10 9"/>
+  <g font-family="Arial, sans-serif" text-anchor="middle" fill="#55584d" font-weight="700">
+    <text x="280" y="370" font-size="25" letter-spacing="2">PLACEHOLDER</text>
+    <text x="280" y="403" font-size="17" letter-spacing="1" font-weight="400">Replace with product photo</text>
+  </g>
+</svg>

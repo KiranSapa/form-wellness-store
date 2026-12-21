@@ -7,7 +7,8 @@ A mobile-first React + TypeScript + Vite foundation for FORM, a premium Indian w
 - Animated photographic hero (reveal, slow pan/zoom, light sweep, pointer parallax, clickable flavour hotspots, pause control)
 - Responsive editorial homepage and design system (mobile, tablet and wide-screen layouts)
 - Sticky header with a Shop dropdown, active-section highlighting and a slide-in mobile menu
-- Exactly three shopping category entry points
+- Three collections on the home page as clickable previews: FORM /01 (performance), FORM /02 (men's wellness) and Women's Wellness, each with its own page (`#/collections/<slug>`, one shared template)
+- Placeholder products in FORM /01 and FORM /02, marked with [brackets] and `placeholder: true` in `src/data/catalog.ts`; replace before launch
 - Performance science section (Section 7): ingredient cards for electrolytes, creatine and taurine with animated explainer diagrams, an evidence-strength key, further reading and a disclaimer (content in `src/data/science.ts`)
 - Product collection (Section 8): filterable grid with image, name, category, price (shows "Price TBC" until set), flavour selector, rating placeholder, quick add / notify me, and links to product pages
 - Product detail pages via hash routes (`#/products/<slug>`), working on static hosting without server rewrites
@@ -104,7 +105,7 @@ Next.js and Tailwind were not adopted: the site already worked on Vite and Cloud
 
 ### Setup
 
-1. Create a Supabase project. In the SQL editor run `supabase/migrations/001_commerce.sql`, then `supabase/seed.sql`. Seeded stock (100 per variant) is a placeholder.
+1. Create a Supabase project. In the SQL editor run `supabase/migrations/001_commerce.sql`, then `supabase/seed.sql`. Seeded stock (100 per variant) is a placeholder. Optionally run `supabase/placeholders.sql` to add the FORM /01 and FORM /02 placeholder products, hidden and with no stock, ready to edit in the admin.
 2. In Supabase Authentication, add your admin user. Then run:
 
    ```sql

@@ -1,5 +1,5 @@
 import { applyContent } from '../data/content'
-import { applyCatalog, type ApiCatalog } from '../data/catalog'
+import { applyCatalog, removePlaceholders, type ApiCatalog } from '../data/catalog'
 
 /**
  * demo        — no backend configured: the built-in catalogue and a local, clearly labelled demo checkout.
@@ -12,6 +12,12 @@ export type PaymentMode = 'razorpay' | 'mock' | 'disabled'
 export const store: { mode: StoreMode; payment: PaymentMode } = { mode: 'demo', payment: 'disabled' }
 
 export async function loadStore() {
+  await connect()
+  // Not in development: vite dev reports "unavailable" whenever the Worker is not running.
+  if (store.mode === 'unavailable' && import.meta.env.PROD) removePlaceholders()
+}
+
+async function connect() {
   try {
     const response = await fetch('/api/catalog', { signal: AbortSignal.timeout(3000) })
     // A static-only host or `vite dev` without the Worker has no API at all.

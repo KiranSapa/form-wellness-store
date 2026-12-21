@@ -5,6 +5,7 @@ import { CartDrawer } from './components/CartDrawer'
 import { Categories } from './components/Categories'
 import { Checkout } from './components/Checkout'
 import { Collection } from './components/Collection'
+import { CollectionPage } from './components/CollectionPage'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { Hero } from './components/Hero'
@@ -33,7 +34,7 @@ import type { FlavourId, Product } from './types'
 // The dashboard is a separate chunk that shoppers never download.
 const AdminApp = lazy(() => import('./admin/AdminApp'))
 
-const SECTIONS = ['science', 'categories', 'collection', 'footer']
+const SECTIONS = ['categories', 'science', 'collection', 'footer']
 const motionBehaviour = (): ScrollBehavior =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
 
@@ -49,7 +50,7 @@ function App() {
   const wishlist = useWishlist()
   const toast = useToast()
   const route = useHashRoute()
-  const pageKey = route.page === 'product' ? `product:${route.slug}` : route.page
+  const pageKey = route.page === 'product' || route.page === 'collection' ? `${route.page}:${route.slug}` : route.page
   const activeSection = useActiveSection(SECTIONS, pageKey)
   const previousPage = useRef(pageKey)
 
@@ -123,6 +124,17 @@ function App() {
         key={route.slug}
         slug={route.slug}
         initialFlavour={flavourId}
+        onAdd={addToCart}
+        onNotify={notify}
+        wishlist={wishlist}
+        onToggleWishlist={toggleWishlist}
+      />
+    )
+  } else if (route.page === 'collection') {
+    page = (
+      <CollectionPage
+        key={route.slug}
+        slug={route.slug}
         onAdd={addToCart}
         onNotify={notify}
         wishlist={wishlist}

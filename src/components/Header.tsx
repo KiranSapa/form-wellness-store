@@ -1,7 +1,7 @@
 import { sectionVisible } from '../data/content'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, ChevronDown, Heart, Menu, Search, ShoppingBag, User, UserCheck } from 'lucide-react'
-import { categories, categoryLabel, categoryShopHref } from '../data/catalog'
+import { categories, collectionLabel } from '../data/catalog'
 import { Wordmark } from './Wordmark'
 
 type HeaderProps = {
@@ -70,11 +70,11 @@ export function Header({
               {categories.map((category) => (
                 <a
                   key={category.id}
-                  href={categoryShopHref(category.id)}
+                  href={category.href}
                   onClick={() => setShopOpen(false)}
                 >
                   <span>{category.number}</span>
-                  {categoryLabel(category)}
+                  {collectionLabel(category)}
                   <ArrowUpRight size={14} />
                 </a>
               ))}

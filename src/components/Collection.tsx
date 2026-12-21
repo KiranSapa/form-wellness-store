@@ -1,6 +1,7 @@
 import { copy, sectionVisible } from '../data/content'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Search, X } from 'lucide-react'
+import { useInView } from '../hooks/useInView'
 import { searchProducts, sortProducts } from '../data/catalog'
 import type { WishlistApi } from '../hooks/useWishlist'
 import type { Product } from '../types'
@@ -31,6 +32,7 @@ export function Collection({
 }: CollectionProps) {
   const [loading, setLoading] = useState(false)
   const firstRender = useRef(true)
+  const { ref: sectionRef, inView } = useInView<HTMLElement>(0.05)
 
   // Brief loading state whenever the result set changes, mirroring a real catalogue request.
   useEffect(() => {
@@ -50,7 +52,7 @@ export function Collection({
   const hasRefinement = query.trim() !== ''
 
   return (
-    <section className="collection-section section-pad" id="collection" aria-labelledby="collection-title">
+    <section ref={sectionRef} className={`collection-section section-pad ${inView ? '' : 'is-waiting'}`} id="collection" aria-labelledby="collection-title">
       <div className="section-heading">
         <div>
           <Eyebrow>{copy('collection.eyebrow')}</Eyebrow>
@@ -115,7 +117,7 @@ export function Collection({
         <div className="empty-state">
           <Search size={26} aria-hidden="true" />
           <h3>NOTHING MATCHES{query ? ` “${query.trim()}”` : ''}.</h3>
-          <p>Try a flavour or an ingredient. Men's and Women's Wellness products aren't in the shop yet.</p>
+          <p>Try a flavour or an ingredient. Products still in development are listed in the collections.</p>
           {hasRefinement && (
             <button
               type="button"
