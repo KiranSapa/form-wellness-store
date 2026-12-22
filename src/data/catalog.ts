@@ -12,6 +12,7 @@ export const categories: Category[] = [
     id: 'athlete',
     slug: 'form-01',
     line: 'FORM /01',
+    photo: { src: '/images/athlete-runner', alt: 'Trail runner pouring a FORM /01 Citrus Lime sachet into a soft flask on a coastal path' },
     number: '01',
     audience: 'Performance',
     name: 'Athlete',

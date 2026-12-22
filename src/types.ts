@@ -6,6 +6,8 @@ export type Category = {
   slug: string
   /** Product line name, e.g. "FORM /02". Absent when the collection has no line name yet. */
   line?: string
+  /** Collection page banner photo; served as <src>-720.webp and <src>-1200.webp. */
+  photo?: { src: string; alt: string }
   number: string
   /** Who the collection is for, e.g. "Men" */
   audience: string

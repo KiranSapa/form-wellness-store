@@ -53,11 +53,24 @@ export function CollectionPage({ slug, onAdd, onNotify, wishlist, onToggleWishli
         <span aria-current="page">{category.line ?? collectionLabel(category)}</span>
       </nav>
 
-      <header className={`collection-hero collection-hero--${category.id}`}>
-        <span className="micro-label">{category.subtitle}</span>
-        <h1>{top}<br /><em>{accent}</em></h1>
-        <p>{category.description}</p>
-        <small>{category.note}</small>
+      <header className={`collection-hero collection-hero--${category.id} ${category.photo ? 'has-photo' : ''}`}>
+        <div className="collection-hero-copy">
+          <span className="micro-label">{category.subtitle}</span>
+          <h1>{top}<br /><em>{accent}</em></h1>
+          <p>{category.description}</p>
+          <small>{category.note}</small>
+        </div>
+        {category.photo && (
+          <img
+            src={`${category.photo.src}-1200.webp`}
+            srcSet={`${category.photo.src}-720.webp 720w, ${category.photo.src}-1200.webp 1200w`}
+            sizes="(max-width: 900px) 92vw, 45vw"
+            width={1200}
+            height={1143}
+            alt={category.photo.alt}
+            fetchPriority="high"
+          />
+        )}
       </header>
 
       <div className="collection-toolbar collection-toolbar--filters">
